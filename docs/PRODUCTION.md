@@ -27,6 +27,11 @@ These cannot be set from code; verify in Settings:
 - Actions: least-privilege default `GITHUB_TOKEN` permissions (read-only);
   workflows that write declare it explicitly.
 
+## CI gates
+Required before merge: CI report job, CodeQL, security scan, and the
+placeholder-commit-message check. A red gate blocks merge; fix or rerun,
+never bypass.
+
 ## Known gaps / deliberate trade-offs
 - CI tests Python 3.15 only, while `python/` declares >= 3.10. Expand the
   matrix once 3.10-3.12 are verified green, or raise the floor.
