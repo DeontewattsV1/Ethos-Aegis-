@@ -6,7 +6,7 @@
 # This image packages the Node SDK, which is the runtime the old file
 # actually tried to start.
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:26-bookworm-slim AS runtime
 
 WORKDIR /app
 COPY sdk/node/package.json sdk/node/package.json
