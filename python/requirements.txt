@@ -9,7 +9,7 @@ ruff>=0.4
 mypy>=1.9
 
 # ── Security Scanning ────────────────────────────────────────────────────
-bandit[toml]>=1.7
+bandit[toml]>=1.9.4
 safety>=3.0
 
 # ── Optional: LLM Adapters (install what you need) ───────────────────────
