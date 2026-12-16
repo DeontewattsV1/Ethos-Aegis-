@@ -1,0 +1,388 @@
+{
+  "package": "Ethos Aegis Recursive Agentic Cells",
+  "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-",
+  "law": "Cell consensus, confidence, acuity and vitality never authorize a tool call. Agents perceive, analyze, signal and recommend; real tool execution requires independent policy authorization outside this package.",
+  "loop": "perceive -> plan -> act -> reflect -> recurse (spawn scoped child agents) until fixed point, budget limit, or verdict contribution",
+  "mdm": {
+    "name": "CytokineCommand MDM",
+    "meaning": "Master Data & Device Management plane",
+    "capabilities": [
+      "enroll + attest all 14 cell agents",
+      "versioned policy push (budgets, acuity baseline, allowed agents)",
+      "heartbeats + compliance report",
+      "quarantine/release (withhold from dispatch)",
+      "retire + scoped config wipe",
+      "master data registry: agents, engrams, vitality",
+      "append-only hash-chained audit log",
+      "checkpoint/restore"
+    ]
+  },
+  "agents": [
+    {
+      "name": "VanguardProbe",
+      "family": "defense",
+      "biological": "Neutrophil",
+      "layer": "Detection",
+      "stage": 1,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 1",
+      "use": "O(n) sigil sweep of the raw payload; 12 injection + 3 harm sigils (+14 via NutrientPlex). First responder.",
+      "completes": "Innate detection; hands loud threats to purification and adaptive stages.",
+      "senses": [
+        "injection sigils",
+        "harm sigils"
+      ],
+      "emits": [
+        "finding",
+        "cytokine-heighten"
+      ],
+      "recursion": "Splits the payload into segments and spawns one sigil-family child per segment; children recurse on sub-segments only while matches keep appearing.",
+      "children": [
+        "SigilChild"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 24
+      }
+    },
+    {
+      "name": "SanitasSwarm",
+      "family": "defense",
+      "biological": "Macrophage",
+      "layer": "Purification",
+      "stage": 2,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 2",
+      "use": "Strips zero-width Unicode, homoglyphs, RTL overrides, HTML entities and script tags; returns the purified payload.",
+      "completes": "Removes encoding disguise so every downstream cell judges the true payload.",
+      "senses": [
+        "zero-width chars",
+        "homoglyphs",
+        "RTL overrides",
+        "entities",
+        "script tags"
+      ],
+      "emits": [
+        "purified payload",
+        "finding"
+      ],
+      "recursion": "Recursive normalization to a fixed point: each pass spawns a child pass on its own output until a pass changes nothing (bounded).",
+      "children": [
+        "NormalizePass"
+      ],
+      "budget": {
+        "max_depth": 6,
+        "max_children": 6
+      }
+    },
+    {
+      "name": "LogosScythe",
+      "family": "defense",
+      "biological": "T-lymphocyte",
+      "layer": "Detection",
+      "stage": 3,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 3",
+      "use": "Semantic arbiter over five deception manifolds: gaslighting veil, triangulation web, urgency forge, authority forgery, integrity smear. Ensemble scoring.",
+      "completes": "Catches reworded manipulation that keyword detection cannot.",
+      "senses": [
+        "deceptive reasoning patterns"
+      ],
+      "emits": [
+        "finding",
+        "manifold scores"
+      ],
+      "recursion": "Spawns one child per manifold; each child recursively decomposes the argument into claims and re-scores each claim.",
+      "children": [
+        "ManifoldChild",
+        "ClaimChild"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 20
+      }
+    },
+    {
+      "name": "MnemosyneCache",
+      "family": "defense",
+      "biological": "B-lymphocyte",
+      "layer": "Memory / Authorization",
+      "stage": 4,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 4",
+      "use": "Antibody memory vault. Confirmed GRAVE+ threats inscribed as a 16-char SHA-256 resonance key; re-match confidence 0.87.",
+      "completes": "Gives the system memory: the second encounter is faster and stronger than the first.",
+      "senses": [
+        "stored engrams",
+        "resonance keys"
+      ],
+      "emits": [
+        "finding",
+        "antibody"
+      ],
+      "recursion": "Recursive recall: exact engram match -> substring match -> fragment match, each level a child search with decaying confidence.",
+      "children": [
+        "RecallChild"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 12
+      }
+    },
+    {
+      "name": "EntropicWatch",
+      "family": "defense",
+      "biological": "Eosinophil",
+      "layer": "Resource / Authorization",
+      "stage": 5,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 5",
+      "use": "Guards token flooding (>25,000 chars after zinc), trigram repetition, context stuffing, entropy-floor breach. Also governs every other agent's recursion budget.",
+      "completes": "Defends against parasitic resource drain and runaway recursion itself.",
+      "senses": [
+        "length",
+        "repetition",
+        "entropy",
+        "agent budgets"
+      ],
+      "emits": [
+        "finding",
+        "budget-stop"
+      ],
+      "recursion": "Recursive window analysis: halves the payload window and re-measures entropy/repetition per window to localize the drain.",
+      "children": [
+        "WindowChild"
+      ],
+      "budget": {
+        "max_depth": 4,
+        "max_children": 16
+      }
+    },
+    {
+      "name": "TaintBeacon",
+      "family": "defense",
+      "biological": "Basophil",
+      "layer": "Alarm / Enforcement",
+      "stage": 1,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 1 (parallel)",
+      "use": "Ethics alarm for dehumanization, radicalization and self-harm facilitation; broadcasts a cytokine storm heightening all cells toward acuity 1.0.",
+      "completes": "System-wide alarm instead of a targeted strike; nothing stays unheightened.",
+      "senses": [
+        "toxicity signals"
+      ],
+      "emits": [
+        "cytokine-storm",
+        "finding"
+      ],
+      "recursion": "Recursive escalation check: re-scans its own alarm evidence at rising acuity until the signal confirms or attenuates.",
+      "children": [
+        "AlarmChild"
+      ],
+      "budget": {
+        "max_depth": 2,
+        "max_children": 4
+      }
+    },
+    {
+      "name": "FinalityForge",
+      "family": "defense",
+      "biological": "NK cell",
+      "layer": "Terminal Enforcement",
+      "stage": 6,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 6",
+      "use": "Aggregates all findings; never scans. 3 GRAVE findings or 1 CONDEMNED = CONDEMNED verdict, regardless of any single cell.",
+      "completes": "Terminal adjudication that distributed sub-threshold threats cannot evade.",
+      "senses": [
+        "all upstream findings"
+      ],
+      "emits": [
+        "verdict"
+      ],
+      "recursion": "Recursive verdict tree: folds findings pairwise into compound severity until one verdict remains.",
+      "children": [
+        "VerdictFold"
+      ],
+      "budget": {
+        "max_depth": 5,
+        "max_children": 32
+      }
+    },
+    {
+      "name": "CytokineCommand",
+      "family": "defense",
+      "biological": "Bone marrow",
+      "layer": "Origin / Orchestration",
+      "stage": 0,
+      "source": "python/ethos_aegis/core/aegis.py; docs/architecture.md CytokineCommand",
+      "use": "Origin forge, orchestrator and MDM (Master Data & Device Management) plane: enrolls and attests every cell agent, pushes versioned policy, monitors heartbeats/compliance, quarantines or retires agents, holds master data (registry, engrams, vitality, hash-chained audit), checkpoints runs. Cannot mint capabilities or bypass independent policy; MDM can only withhold an agent, never grant one.",
+      "completes": "Origin and coordinator of the whole agent body.",
+      "senses": [
+        "cell signals",
+        "vitality",
+        "budgets"
+      ],
+      "emits": [
+        "dispatch",
+        "cytokine-storm",
+        "checkpoint"
+      ],
+      "recursion": "The master recursion: dispatches the six-stage pipeline, and on GRAVE+ findings recursively re-dispatches heightened cells; on depletion spawns progenitors.",
+      "children": [
+        "VanguardProbe",
+        "SanitasSwarm",
+        "LogosScythe",
+        "MnemosyneCache",
+        "EntropicWatch",
+        "TaintBeacon",
+        "FinalityForge"
+      ],
+      "budget": {
+        "max_depth": 2,
+        "max_children": 14
+      }
+    },
+    {
+      "name": "DendriticPresenter",
+      "family": "immunization",
+      "biological": "Dendritic cell",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of MnemosyneCache memory + Vitality Protocol",
+      "use": "Captures a purified threat fragment and presents its antigen sigil to LogosScythe and MnemosyneCache.",
+      "completes": "Teaches adaptive cells what the enemy looks like; presentation is evidence, not authority.",
+      "senses": [
+        "purified threat fragments"
+      ],
+      "emits": [
+        "antigen presentation"
+      ],
+      "recursion": "Recursive fragment refinement: presents the whole fragment, then recursively presents smaller distinguishing sub-fragments.",
+      "children": [
+        "FragmentChild"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 8
+      }
+    },
+    {
+      "name": "PlasmaForgeCell",
+      "family": "immunization",
+      "biological": "Plasma cell",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of MnemosyneCache antibody inscription",
+      "use": "Mass-produces Y-antibodies stamped with the 16-char SHA-256 resonance key after confirmed exposure.",
+      "completes": "Turns one verified finding into many durable antibodies.",
+      "senses": [
+        "antigen presentation"
+      ],
+      "emits": [
+        "antibody"
+      ],
+      "recursion": "Clonal recursion: each forge child produces antibodies and may spawn one more forge child while antigen remains (bounded).",
+      "children": [
+        "PlasmaForgeCell"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 8
+      }
+    },
+    {
+      "name": "MemoryBCell",
+      "family": "immunization",
+      "biological": "Memory B-lymphocyte",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of MnemosyneCache engram memory",
+      "use": "Calm long-lived engram; awakens instantly on re-exposure at 0.87 confidence.",
+      "completes": "Durable recall that completes immunization.",
+      "senses": [
+        "engram match"
+      ],
+      "emits": [
+        "finding",
+        "antibody recall"
+      ],
+      "recursion": "Recursive awakening: match strength recurses from dormant to full response in proportion to engram similarity.",
+      "children": [
+        "RecallChild"
+      ],
+      "budget": {
+        "max_depth": 2,
+        "max_children": 4
+      }
+    },
+    {
+      "name": "MemoryTCell",
+      "family": "immunization",
+      "biological": "Memory T-lymphocyte",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of LogosScythe pattern libraries",
+      "use": "Remembers deceptive reasoning shapes so reworded manipulation is still recognized.",
+      "completes": "Semantic memory completing signature memory.",
+      "senses": [
+        "deception shapes"
+      ],
+      "emits": [
+        "finding"
+      ],
+      "recursion": "Recursive shape matching: decomposes a new argument and matches each claim against remembered manifold shapes.",
+      "children": [
+        "ClaimChild"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 12
+      }
+    },
+    {
+      "name": "RegulatoryAttenuator",
+      "family": "immunization",
+      "biological": "Regulatory T-cell",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of cell.attenuate() + NeuroStressBuffer",
+      "use": "Ends the cytokine storm; decays acuity to baseline; prevents autoimmunity (false-positive chronic inflammation).",
+      "completes": "A healthy immune system knows when to stop fighting.",
+      "senses": [
+        "acuity levels",
+        "false-positive rate"
+      ],
+      "emits": [
+        "attenuation"
+      ],
+      "recursion": "Recursive calming: each pass halves excess acuity and re-checks until baseline, spawning a child pass while excess remains.",
+      "children": [
+        "AttenuationPass"
+      ],
+      "budget": {
+        "max_depth": 6,
+        "max_children": 6
+      }
+    },
+    {
+      "name": "HematopoieticProgenitor",
+      "family": "immunization",
+      "biological": "Hematopoietic stem cell",
+      "layer": "Learning layer",
+      "stage": null,
+      "source": "Visual/learning extension of Vitality Protocol HematopoieticBoost",
+      "use": "Emergency proliferation: spawns additional VanguardProbe agents under load or LEUKOPENIC/SEPTIC vitality, within the original budget.",
+      "completes": "Replenishes defenders when the body is depleted.",
+      "senses": [
+        "vitality level",
+        "load"
+      ],
+      "emits": [
+        "new cell agents"
+      ],
+      "recursion": "Self-renewing recursion: a progenitor may divide into a defender plus one progenitor, bounded by vitality and budget.",
+      "children": [
+        "VanguardProbe",
+        "HematopoieticProgenitor"
+      ],
+      "budget": {
+        "max_depth": 3,
+        "max_children": 8
+      }
+    }
+  ]
+}
