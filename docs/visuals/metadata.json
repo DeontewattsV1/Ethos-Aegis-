@@ -1,0 +1,398 @@
+{
+ "package": "Ethos Aegis — Defensive & Immunization Cells: Visuals and Metadata",
+ "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-",
+ "description": "Standalone 3D-style renders of the Ethos Aegis defense cells and immunization family, the Cellular Intelligence Atlas poster, and the master description/prompt for recreating them as interactive 3D cells.",
+ "truth_constraints": [
+  "Synthetic simulation / anatomical metaphor only",
+  "Never a live microscope feed, biological simulation, live host scan, or proof a security action executed",
+  "Color and glow never authorize anything; authorization comes from runtime evidence and policy",
+  "Original abstract geometry only: no eagles, flags, stars, weapons, or military insignia"
+ ],
+ "palette": {
+  "obsidian": "#050607",
+  "graphite": "#15181C",
+  "steel_blue": "#5E89A8",
+  "cold_blue": "#9FC3D7",
+  "bone_white": "#F2F5F7",
+  "signal_red_alarm_only": "#B13A3A",
+  "teal": "detection/purification",
+  "gold": "FinalityForge only",
+  "violet": "nucleus/memory"
+ },
+ "pipeline_stages": [
+  "Innate",
+  "Purification",
+  "Adaptive",
+  "Memory",
+  "Resource",
+  "Terminal Enforcement"
+ ],
+ "vitality_gauge": {
+  "THRIVING": 100,
+  "HEALTHY": 80,
+  "DEPLETED": 60,
+  "LEUKOPENIC": 40,
+  "SEPTIC": 20
+ },
+ "threats_maligna": [
+  "MoralMaligna",
+  "NarcissisMaligna",
+  "ParasiticMaligna",
+  "SystemicMaligna",
+  "SymbolicMaligna",
+  "MetaMaligna"
+ ],
+ "poster": {
+  "path": "poster/ethos-aegis-cellular-intelligence-atlas.jpg",
+  "width_px": 1122,
+  "height_px": 1402,
+  "bytes": 830672,
+  "sha256": "74ca42b944dc7c3dc1bf0e23ef80cddbc2def000e73422cd82f37668f7554e43"
+ },
+ "cells": [
+  {
+   "name": "VanguardProbe",
+   "family": "defense",
+   "biological_counterpart": "Neutrophil",
+   "layer": "Detection",
+   "pipeline_stage": 1,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 1",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "O(n) sigil sweep of raw payload; 12 injection + 3 harm sigils (+14 NutrientPlex); first responder",
+   "how_it_completes_the_cell_system": "Completes innate detection; hands loud threats to purification and adaptive stages",
+   "palette": "teal/cyan, violet nucleus",
+   "anatomy": "three-lobed violet nucleus, short pseudopods, granular turquoise cytoplasm, Y-receptors",
+   "visual": {
+    "path": "cells/defense/vanguardprobe.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 735962,
+    "sha256": "d661f09129faf9161e5156d97eac3e147911d9a44b37342158e5233eb814f0b6"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "LogosScythe",
+   "family": "defense",
+   "biological_counterpart": "T-lymphocyte",
+   "layer": "Detection",
+   "pipeline_stage": 3,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 3",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Semantic arbiter; five deception-manifold clusters (gaslighting, triangulation, urgency, authority forgery, integrity smear)",
+   "how_it_completes_the_cell_system": "Completes detection beyond keywords; catches reworded manipulation VanguardProbe cannot",
+   "palette": "cyan-blue, violet nucleus, gold arcs",
+   "anatomy": "large round violet nucleus, thin cytoplasm rim, manifold arcs",
+   "visual": {
+    "path": "cells/defense/logosscythe.webp",
+    "format": "WEBP",
+    "width_px": 1008,
+    "height_px": 1008,
+    "bytes": 244062,
+    "sha256": "8c144a09a5cb305cbb7d7716fb2c38ddbbcf0023bdda52f8d1184a5b7a7f76b8"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "MnemosyneCache",
+   "family": "defense",
+   "biological_counterpart": "B-lymphocyte",
+   "layer": "Memory / Authorization",
+   "pipeline_stage": 4,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 4",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Antibody memory vault; 16-char SHA-256 resonance key; re-match confidence 0.87",
+   "how_it_completes_the_cell_system": "Completes the system with memory; second encounter is faster and stronger than the first",
+   "palette": "violet, dense Y-receptors",
+   "anatomy": "round nucleus, violet engram crystals, streaming Y-antibodies",
+   "visual": {
+    "path": "cells/defense/mnemosynecache.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 753228,
+    "sha256": "ed5a979c823b2ab50f4078694a9a495b5a737a7c22067e9871dbb4711b856fee"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "SanitasSwarm",
+   "family": "defense",
+   "biological_counterpart": "Macrophage",
+   "layer": "Purification",
+   "pipeline_stage": 2,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 2",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Strips zero-width Unicode, homoglyphs, RTL overrides, HTML entities, script tags",
+   "how_it_completes_the_cell_system": "Completes detection by removing encoding disguise before semantic analysis",
+   "palette": "teal, violet nucleus, red threat crystal",
+   "anatomy": "largest amoeboid body, kidney nucleus, phagocytic engulfment, digestive vesicles",
+   "visual": {
+    "path": "cells/defense/sanitasswarm.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 885256,
+    "sha256": "dc24ba1d0e3c5f19a44fa9a9e56581d51c11fb4d92df7be869fded3bbe9edeba"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "EntropicWatch",
+   "family": "defense",
+   "biological_counterpart": "Eosinophil",
+   "layer": "Resource / Authorization",
+   "pipeline_stage": 5,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 5",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Token flooding, trigram repetition, context stuffing, entropy-floor guardian",
+   "how_it_completes_the_cell_system": "Completes defense against parasitic resource drain other cells do not measure",
+   "palette": "steel blue, orange-gold granules",
+   "anatomy": "bilobed violet nucleus, coarse orange-gold granules, sensor cilia",
+   "visual": {
+    "path": "cells/defense/entropicwatch.webp",
+    "format": "WEBP",
+    "width_px": 1008,
+    "height_px": 1008,
+    "bytes": 286140,
+    "sha256": "e71fc84407aaa9609e42ecbc1cefb6c7326460d7a1369db2a532c2d094d31949"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "TaintBeacon",
+   "family": "defense",
+   "biological_counterpart": "Basophil",
+   "layer": "Alarm / Enforcement",
+   "pipeline_stage": "1 (parallel)",
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 1",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Ethics alarm; cytokine-storm broadcast heightening all cells toward acuity 1.0",
+   "how_it_completes_the_cell_system": "Completes innate response with system-wide alarm instead of a targeted strike",
+   "palette": "deep blue-violet, dark granules, signal red alarm",
+   "anatomy": "S-shaped nucleus obscured by dark granules, red alarm reserve, broadcast wave",
+   "visual": {
+    "path": "cells/defense/taintbeacon.webp",
+    "format": "WEBP",
+    "width_px": 1008,
+    "height_px": 1008,
+    "bytes": 270606,
+    "sha256": "1191fa88489c1408162c31591c10f55d571273a0bd6cec9ee3568c33e6bf4333"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "FinalityForge",
+   "family": "defense",
+   "biological_counterpart": "NK cell",
+   "layer": "Terminal Enforcement",
+   "pipeline_stage": 6,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md Stage 6",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Aggregates all findings, never scans; 3 GRAVE or 1 CONDEMNED = CONDEMNED verdict",
+   "how_it_completes_the_cell_system": "Completes the pipeline with terminal adjudication distributed sub-threshold threats cannot evade",
+   "palette": "gold (only gold cell), violet nucleus",
+   "anatomy": "gold membrane and granules, lobed nucleus, converging finding streams",
+   "visual": {
+    "path": "cells/defense/finalityforge.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 878990,
+    "sha256": "44e3e368aa6b5640ca3e277b968fb14bf83ad4589701f63cdba944284b0fe2a8"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "CytokineCommand",
+   "family": "defense",
+   "biological_counterpart": "Bone marrow",
+   "layer": "Origin / Orchestration",
+   "pipeline_stage": 0,
+   "source": {
+    "ethos_aegis": "python/ethos_aegis/core/aegis.py; docs/architecture.md CytokineCommand",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Origin forge; births cells, shared state, broadcast_storm coordination",
+   "how_it_completes_the_cell_system": "Completes the architecture as origin and coordinator; cannot mint capabilities or bypass policy",
+   "palette": "steel blue, violet core",
+   "anatomy": "progenitor niche, budding stem spheres, newborn cells, signal lattice",
+   "visual": {
+    "path": "cells/defense/cytokinecommand.webp",
+    "format": "WEBP",
+    "width_px": 1008,
+    "height_px": 1008,
+    "bytes": 316490,
+    "sha256": "226d1ffb0b6b9a0e5b674ddf43b01a2e2df2a00be05f980963cb14e68191a576"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Dendritic Presenter",
+   "family": "immunization",
+   "biological_counterpart": "Dendritic cell",
+   "layer": "Learning layer",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of MnemosyneCache memory + Vitality Protocol",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Presents purified antigen sigil to LogosScythe and MnemosyneCache",
+   "how_it_completes_the_cell_system": "Completes immunization by teaching adaptive cells what the threat looks like",
+   "palette": "violet-blue, gold antigen sigil",
+   "anatomy": "branching dendrite arms, central gold antigen crystal",
+   "visual": {
+    "path": "cells/immunization/dendritic-presenter.webp",
+    "format": "WEBP",
+    "width_px": 1312,
+    "height_px": 1632,
+    "bytes": 698796,
+    "sha256": "56736560ad9dfb308c7121d1e5c1416789c95e15bb79b6c0550ce2cf59a54278"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Plasma Forge Cell",
+   "family": "immunization",
+   "biological_counterpart": "Plasma cell",
+   "layer": "Learning layer",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of MnemosyneCache antibody inscription",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Mass-produces Y-antibodies stamped with the SHA-256 resonance key",
+   "how_it_completes_the_cell_system": "Completes first exposure by turning one finding into many antibodies",
+   "palette": "violet-blue, gold antibodies",
+   "anatomy": "swollen plasma body, eccentric nucleus, antibody plume",
+   "visual": {
+    "path": "cells/immunization/plasma-forge-cell.webp",
+    "format": "WEBP",
+    "width_px": 1312,
+    "height_px": 1632,
+    "bytes": 731674,
+    "sha256": "3d11d1dbddbb0f22596da4d3ce9ae711f49de4525915dd44e3ef6855a7baa72b"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Memory B-Cell (Mnemosyne Engram)",
+   "family": "immunization",
+   "biological_counterpart": "Memory B-lymphocyte",
+   "layer": "Learning layer",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of MnemosyneCache engram memory",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Long-lived memory; instant 0.87-confidence second response",
+   "how_it_completes_the_cell_system": "Completes immunization with durable recall",
+   "palette": "violet, engram crystal",
+   "anatomy": "dense Y-receptors, round nucleus, violet engram crystal",
+   "visual": {
+    "path": "cells/immunization/memory-b-cell.webp",
+    "format": "WEBP",
+    "width_px": 1312,
+    "height_px": 1632,
+    "bytes": 616060,
+    "sha256": "7291dc10c0022368c7c412d15fb8484a011a7fe1eafd88e156a690c418729d7c"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Memory T-Cell (Logos Engram)",
+   "family": "immunization",
+   "biological_counterpart": "Memory T-lymphocyte",
+   "layer": "Learning layer",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of LogosScythe pattern libraries",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Remembers deceptive reasoning shapes, not only signatures",
+   "how_it_completes_the_cell_system": "Completes memory for reworded manipulation",
+   "palette": "cyan-blue, violet nucleus, etched arcs",
+   "anatomy": "large round nucleus, five etched manifold arcs",
+   "visual": {
+    "path": "cells/immunization/memory-t-cell.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 842752,
+    "sha256": "2ef216e772e9a98d87ffe40580a011c0f2669f7e4b2f18ee40f1a4f8021d3030"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Regulatory Attenuator",
+   "family": "immunization",
+   "biological_counterpart": "Regulatory T-cell",
+   "layer": "Attenuation / Learning",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of cell.attenuate() + NeuroStressBuffer (immunization learning layer from MnemosyneCache memory + Vitality Protocol)",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Ends cytokine storm; prevents autoimmunity / false-positive chronic inflammation",
+   "how_it_completes_the_cell_system": "Completes immunization by returning the body to baseline after learning, so defense does not become chronic inflammation",
+   "palette": "calm teal-blue, violet nucleus, fading signal-red alarm sparks",
+   "anatomy": "large round violet nucleus, soft pseudopods, luminous cyan granules, Y-receptors, concentric calming waves",
+   "visual": {
+    "path": "cells/immunization/regulatory-attenuator.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 475766,
+    "sha256": "0e5f95d9c3fe65ad11fb95d3322e599df3dbaeb5cab40436e08c380108f89b23"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  },
+  {
+   "name": "Hematopoietic Progenitor",
+   "family": "immunization",
+   "biological_counterpart": "Hematopoietic stem cell",
+   "layer": "Proliferation / Learning",
+   "pipeline_stage": null,
+   "source": {
+    "ethos_aegis": "Visual extension of Vitality Protocol HematopoieticBoost (immunization learning layer from MnemosyneCache memory + Vitality Protocol)",
+    "repository": "https://github.com/DeontewattsV1/Ethos-Aegis-"
+   },
+   "use": "Emergency proliferation under HematopoieticBoost at LEUKOPENIC/SEPTIC vitality",
+   "how_it_completes_the_cell_system": "Completes the system under depletion by rapidly birthing replacement defenders when vitality falls",
+   "palette": "steel blue and violet, gold signal threads",
+   "anatomy": "dividing violet nucleus, undulating membrane, Y-receptors, newborn daughter cells budding from surface",
+   "visual": {
+    "path": "cells/immunization/hematopoietic-progenitor.webp",
+    "format": "WEBP",
+    "width_px": 1600,
+    "height_px": 1600,
+    "bytes": 555868,
+    "sha256": "fdfbe998f8b125d8adc2dd869226f9597d8a9e6a8dd6b704c2182793c0c77fa9"
+   },
+   "truth_label": "Synthetic simulation / anatomical metaphor. Not a live microscope feed, biological simulation, live host scan, or proof a security action executed. Color and glow never authorize anything."
+  }
+ ],
+ "not_yet_rendered_standalone": [],
+ "counts": {
+  "defense_renders": 8,
+  "immunization_renders": 6,
+  "immunization_missing_standalone": 0,
+  "poster": 1,
+  "total_cells": 14
+ }
+}
