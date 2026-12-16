@@ -10,7 +10,7 @@ mypy>=1.9
 
 # ── Security Scanning ────────────────────────────────────────────────────
 bandit[toml]>=1.7
-safety>=3.0
+safety>=3.8.1
 
 # ── Optional: LLM Adapters (install what you need) ───────────────────────
 # pip install openai          # OpenAI + OpenRouter + Groq + Azure OpenAI
