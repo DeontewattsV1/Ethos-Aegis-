@@ -1,9 +1,9 @@
 {
-  "name": "living-docs-template",
+  "name": "ethos-aegis-docs",
   "version": "0.1.1",
   "private": true,
-  "description": "Self-demonstrating, always-current documentation scaffold for the Ethos Aegis codebase. Not a publishable package.",
-  "license": "Apache-2.0",
+  "description": "Living documentation scaffold for Ethos Aegis. Private; not a publishable package.",
+  "license": "CC0-1.0",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

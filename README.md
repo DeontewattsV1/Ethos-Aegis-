@@ -440,3 +440,9 @@ Security illustrations and demos are not evidence of production certification or
     <a href="./CHANGELOG.md">Changelog</a>
   </sub>
 </p>
+
+## Production & contributing
+
+- [Production readiness & release checklist](docs/PRODUCTION.md)
+- [Contributing](CONTRIBUTING.md) — repo map, setup, and PR rules
+- [Security policy](SECURITY.md) — report vulnerabilities privately
