@@ -130,7 +130,7 @@ jobs:
             --cov-report=term-missing \
             --junitxml=reports/pytest-${{ matrix.python-version }}.xml \
             -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: pytest-results-${{ matrix.python-version }}
@@ -166,7 +166,7 @@ jobs:
             --tb=short \
             --junitxml=reports/private-shield-macos.xml \
             -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: private-shield-macos-results
@@ -199,7 +199,7 @@ jobs:
       - name: Run Private Shield cross-platform tests
         shell: pwsh
         run: python -m pytest tests/private_shield/ --tb=short --junitxml=reports/private-shield-windows.xml -v
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: private-shield-windows-results
@@ -235,7 +235,7 @@ jobs:
             --skip B101,B110,B311,B404,B602,B603
       - name: pip-audit — supply chain audit
         run: pip-audit --desc -f json -o reports/pip-audit.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-reports

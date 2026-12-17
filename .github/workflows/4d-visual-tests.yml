@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload pytest results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pytest-results-py${{ matrix.python-version }}
           path: python/.pytest_cache/
@@ -106,7 +106,7 @@ jobs:
           echo "✅ Render output looks good"
 
       - name: Upload render artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: 4d-render-output
           path: python/4d-render-output.txt

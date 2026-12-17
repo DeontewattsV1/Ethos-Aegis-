@@ -132,7 +132,7 @@ jobs:
 
       - name: Upload scan artifacts
         if: steps.gate.outputs.enabled == 'true' && always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: veracode-pipeline-scan
           path: |
