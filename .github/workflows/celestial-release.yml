@@ -50,7 +50,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.15"
 
@@ -135,7 +135,7 @@ jobs:
             echo "::notice::PYPI_API_TOKEN not configured — skipping publish step."
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.gate.outputs.enabled == 'true'
         with:
           python-version: "3.15"
