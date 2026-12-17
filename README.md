@@ -44,6 +44,123 @@ Every biological defense mechanism is mapped into rigorous computational infrast
   <a href="./assets/brand/cells-navigation.mp4">Full MP4</a>
 </p>
 
+### 🧬 Interactive 3D Cell Atlas — Enter the Body
+
+<p align="center">
+  <a href="https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y">
+    <img src="./assets/brand/cells-navigation.gif" alt="Ethos Aegis 3D Cell Atlas — click to enter the interactive experience" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y"><img src="https://img.shields.io/badge/▶_ENTER_THE_3D_CELL_ATLAS-orbit_·_isolate_·_open_every_cell-C9A84C?style=for-the-badge&labelColor=050607" alt="Enter the interactive 3D Cell Atlas" /></a>
+</p>
+
+GitHub cannot run WebGL inside a README, so the atlas lives one click away — the preview above is the doorway. Inside, every cell is a standalone living 3D organism in a gold instrument ring: **orbit it, click to isolate it, open it into a cutaway, toggle membrane / nucleus / granules / receptors / signals, and hover or tap anything** — every part answers with its **Name · Source · Use · How it completes the system**.
+
+| Mode | What you do there |
+|:---|:---|
+| **Atlas** | Orbit all 8 defense cells around CytokineCommand; isolate and open any cell |
+| **Immunization** | Walk exposure → antigen presentation → antibody inscription → memory → 0.87 second response |
+| **Pipeline Run** | Send a Maligna threat through the six adjudication stages, finding by finding |
+| **Agent** | All 14 cells as recursive agents with a CytokineCommand MDM fleet panel — including the **AI-Hulud worm** scenario: watch HuludWatch condemn the planted hooks, loader, and pipeline-action injection |
+
+```mermaid
+flowchart LR
+    A[VanguardProbe + TaintBeacon] --> B[SanitasSwarm]
+    B --> C[LogosScythe] --> D[MnemosyneCache]
+    D --> E[EntropicWatch] --> F[FinalityForge]
+    G[CytokineCommand · MDM] -. enrolls · attests · quarantines .-> A
+    F -->|3 GRAVE or 1 CONDEMNED| H[CONDEMNED]
+    F -->|otherwise| I[SANCTIFIED]
+```
+
+**Open a cell right here** — each card expands in place, then jumps into the atlas:
+
+<details>
+<summary><strong>VanguardProbe</strong> — Neutrophil · Detection · Stage 1</summary>
+
+**Use:** O(n) sigil sweep, first responder; three-lobed violet nucleus, flash-gate sentry.
+
+**How it completes the system:** Opens the pipeline; without it nothing is seen.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>SanitasSwarm</strong> — Macrophage · Purification · Stage 2</summary>
+
+**Use:** Phagocytosis of disguise: zero-width Unicode, homoglyphs, RTL overrides, HTML entities.
+
+**How it completes the system:** Reveals what VanguardProbe flagged so LogosScythe judges the real payload.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>LogosScythe</strong> — T-lymphocyte · Detection · Stage 3</summary>
+
+**Use:** Semantic arbiter across five deception manifolds.
+
+**How it completes the system:** Separates persuasion from instruction before memory is consulted.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>MnemosyneCache</strong> — B-lymphocyte · Memory · Stage 4</summary>
+
+**Use:** Antibody vault; 16-char SHA-256 resonance keys, re-match at 0.87 confidence.
+
+**How it completes the system:** Second encounters are recognized instantly; the system learns.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>EntropicWatch</strong> — Eosinophil · Resource · Stage 5</summary>
+
+**Use:** Token-flooding, repetition and context-stuffing guardian.
+
+**How it completes the system:** Keeps the body from being exhausted into compliance.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>TaintBeacon</strong> — Basophil · Alarm · Stage 1 parallel</summary>
+
+**Use:** System-wide cytokine/ethics alarm broadcast.
+
+**How it completes the system:** Raises acuity everywhere at once when taint is confirmed.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>FinalityForge</strong> — NK cell · Terminal · Stage 6</summary>
+
+**Use:** Aggregates findings; 3 GRAVE or 1 CONDEMNED = CONDEMNED. The only gold cell.
+
+**How it completes the system:** Issues the verdict; never scans, never executes tools.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+<details>
+<summary><strong>CytokineCommand</strong> — Bone marrow · Origin · MDM</summary>
+
+**Use:** Progenitor niche and Master Data & Device Management control plane for all 14 agents.
+
+**How it completes the system:** Births, enrolls, attests, quarantines; can only withhold, never grant.
+
+[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+</details>
+
+Plus the six-cell immunization family in the atlas gallery: Dendritic Presenter, Plasma Forge Cell, Memory B-Cell, Memory T-Cell, Regulatory Attenuator, Hematopoietic Progenitor — 14 standalone renders with downloads and Open-in-3D isolation.
+
+> Synthetic simulation and anatomical metaphor. Not a live microscope feed, biological simulation, host scan, or proof that a security action executed. Color and glow are never authorization.
+
 ### 4D Video Board
 
 <p align="center">
