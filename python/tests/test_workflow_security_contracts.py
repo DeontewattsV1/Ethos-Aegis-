@@ -37,7 +37,7 @@ def test_root_node_scaffold_is_not_the_published_sdk() -> None:
 
     scaffold = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     assert scaffold["private"] is True
-    assert scaffold["name"] == "living-docs-template"
+    assert scaffold["name"] == "ethos-aegis-docs"
     workflow = _workflow("release-packages.yml")
     npm_job = workflow.split("  publish-npm:\n", 1)[1]
     assert "working-directory: sdk/node" in npm_job
