@@ -30,7 +30,7 @@ jobs:
           go-version-file: sdk/go/go.mod
           # This stdlib-only module intentionally has no go.sum; avoid a nonexistent cache key.
           cache: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Go vet
