@@ -100,7 +100,7 @@ jobs:
       # Pinned to the full commit SHA of v2 (softprops/action-gh-release).
       # SonarCloud rule githubactions:S7637 requires third-party actions to
       # be referenced by immutable SHA rather than a mutable tag.
-      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65  # v2
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5  # v3.0.6
         with:
           tag_name: ${{ steps.tag.outputs.name }}
           name: ${{ steps.tag.outputs.name }}
