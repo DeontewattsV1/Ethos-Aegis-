@@ -39,7 +39,7 @@ jobs:
         run: python3 scripts/branch_navigator.py --base "$BASE_BRANCH"
       - name: Upload read-only snapshot
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: branch-navigation-report
           path: branch-navigation-report/
