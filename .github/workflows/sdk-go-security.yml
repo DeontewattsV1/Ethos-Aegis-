@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: sdk/go/go.mod
           # This stdlib-only module intentionally has no go.sum; avoid a nonexistent cache key.
