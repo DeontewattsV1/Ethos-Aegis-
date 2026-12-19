@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@820762786026740c76f36085b0fde0a06e4a9e29 # pin: verify SHA for setup-node v7 before landing
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0 # pin: verify SHA for setup-node v7 before landing
         with: {node-version: '22'}
       # Root package is a private docs scaffold: all deps are devDependencies.
       # Gate on production deps; report devDeps without blocking.
