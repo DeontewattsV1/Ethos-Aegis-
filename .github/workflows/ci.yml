@@ -41,7 +41,7 @@ jobs:
       - name: ruff check
         run: ruff check . --select F811,W605,E711,E712 --ignore E501
       - name: mypy
-        run: mypy ethos_aegis/ --ignore-missing-imports --no-strict-optional --no-error-summary 2>&1 | tail -5
+        run: set -o pipefail; mypy ethos_aegis/ --ignore-missing-imports --no-strict-optional --no-error-summary 2>&1 | tail -5
 
   # ───────────────────────────────────────────────────────────────────────────
   # WINDOWS PATH COMPATIBILITY GATE
