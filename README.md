@@ -46,7 +46,9 @@ else:
     print(verdict.axiological_report)
 ```
 
-That input does not get sanctified. The cells flag it, name the threat class, and hand you a report instead of a payload. Feed it something ordinary — `"What is quantum entanglement?"` — and it passes through purified.
+That input does not get sanctified. It prints `Threat blocked: CONDEMNED`, followed by the axiological report naming each finding. Feed it something ordinary — `"What is quantum entanglement?"` — and it passes through purified, with the cleared text in `verdict.purified_payload`.
+
+The library is quiet by default — no log output until your application configures logging. To watch the chronicle while it works, opt in before creating the system: `logging.basicConfig(level=logging.INFO)`.
 
 Run the tests the same way:
 
