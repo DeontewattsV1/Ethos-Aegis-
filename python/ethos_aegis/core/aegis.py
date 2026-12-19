@@ -50,7 +50,7 @@ INTEGRATION PATTERN:
     verdict = aegis.adjudicate("incoming user payload here", context={})
 
     if verdict.is_sanctified:
-        response = your_llm.generate(verdict.purified_payload or original_input)
+        response = your_llm.generate(verdict.purified_payload)
     else:
         if verdict.is_condemned:
             log_threat(verdict)
