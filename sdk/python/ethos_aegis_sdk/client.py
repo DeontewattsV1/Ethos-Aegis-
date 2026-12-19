@@ -19,7 +19,10 @@ from typing import Any
 
 def _field(verdict: Any, name: str, default: Any = None) -> Any:
     if isinstance(verdict, dict):
-        return verdict.get({"is_condemned": "condemned", "is_sanctified": "sanctified"}.get(name, name), default)
+        return verdict.get(
+            {"is_condemned": "condemned", "is_sanctified": "sanctified", "purification_applied": "sanitized"}.get(name, name),
+            default,
+        )
     return getattr(verdict, name, default)
 
 
@@ -186,7 +189,7 @@ class AegisClient:
 
         self._adjudications += 1
         condemned = _field(verdict, "is_condemned", True) is True
-        sanitized = _field(verdict, "purified_payload") is not None
+        sanitized = _field(verdict, "purification_applied", False) is True
 
         if not _cleared(verdict):
             self._blocked += 1
@@ -287,7 +290,7 @@ class AegisClient:
             content=content,
             verdict=verdict,
             was_blocked=False,
-            was_sanitized=sanitized_payload is not None,
+            was_sanitized=_field(verdict, "purification_applied", False) is True,
             latency_ms=(time.perf_counter() - t0) * 1000,
         )
 
