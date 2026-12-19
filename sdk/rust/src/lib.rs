@@ -356,7 +356,7 @@ print(json.dumps({{
   'condemned':    v.is_condemned,
   'depth':        v.sovereignty_depth.name,
   'malignaCount': len(v.maligna_found),
-  'sanitized':    v.purified_payload is not None,
+  'sanitized':    v.purification_applied,
   'report':       v.axiological_report,
   'latencyMs':    round(ms, 2),
 }}))
