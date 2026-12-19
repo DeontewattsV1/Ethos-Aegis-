@@ -18,6 +18,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: clean-commit
-        uses: ad1992/clean-commit-action@75254ca7cca826c8e448c253d79fdc4fa6cfd9d1
+        uses: ad1992/clean-commit-action@75254ca7cca826c8e448c253d79fdc4fa6cfd9d1 # v0.3.0
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
