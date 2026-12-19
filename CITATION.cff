@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Ethos Aegis in your research, please cite it as below."
+title: "Ethos Aegis: Sovereign AI Immune Architecture"
+abstract: "An immune system for AI: 14 leukocyte-inspired defense and immunization cells that detect prompt injection, purify hostile input, remember attacks, and issue a verdict before a model sees the payload."
+authors:
+  - family-names: Watts
+    given-names: "Deonté O'dell"
+    orcid: "https://orcid.org/0009-0005-8586-3650"
+    affiliation: "GoodShyt Group Inc."
+repository-code: "https://github.com/DeontewattsV1/Ethos-Aegis-"
+url: "https://deontewattsv1.github.io/Ethos-Aegis-/docs/aegis-brief/docutype.html"
+license: CC0-1.0
+keywords:
+  - ai-safety
+  - llm-security
+  - prompt-injection
+  - immune-system
+  - ai-agents
