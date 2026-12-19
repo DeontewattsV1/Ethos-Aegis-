@@ -371,7 +371,7 @@ class ThreatArchive:
     def archive(self, malignum_data: Dict) -> str:
         """Archive one Malignum. Returns the integrity tag."""
         with self._lock:
-            record = {
+            record: Dict[str, Any] = {
                 "session":     self._seal.fingerprint(),
                 "archived_at": datetime.now(timezone.utc).isoformat(),
                 "sequence":    self._count,
@@ -390,7 +390,7 @@ class ThreatArchive:
 
     def load_seeds(self, min_depth: int = 3) -> List[Dict]:
         """Load archived Maligna at or above min_depth for MnemosyneCache seeding."""
-        seeds = []
+        seeds: List[Dict] = []
         if not self._path.exists():
             return seeds
         try:

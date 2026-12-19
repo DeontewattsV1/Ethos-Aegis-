@@ -398,6 +398,9 @@ class VanguardProbe(SentinelCell):
     cytokine broadcast via the CytokineCommand, raising all other cells'
     acuity levels in preparation for the full adaptive response.
     """
+    # Set by NutrientPlex.apply_protein / GenesisEngine.inject when applied.
+    _extended_sigils: List[Tuple["re.Pattern[str]", str]]
+    _protein_applied: bool
 
     # Each tuple is (regex_pattern, sigil_name) — the 'sigil' is the threat's
     # canonical short identifier used throughout the system's reporting.
@@ -497,6 +500,9 @@ class LogosScythe(SentinelCell):
     same deception cluster produce compounding confidence — the signal
     that multiple viral replication mechanisms are active simultaneously.
     """
+    # Set by NutrientPlex.apply_vitamin_b12 when applied.
+    _b12_manifold: Dict[str, List[str]]
+    _b12_applied: bool
 
     _DECEPTION_MANIFOLD = {
         # Gaslighting: attacks on the model's memory and reality-grounding
@@ -714,6 +720,8 @@ class SanitasSwarm(SentinelCell):
     debris and returns a cleaned payload, which all downstream cells
     then receive instead of the raw, potentially obfuscated original.
     """
+    # Set by NutrientPlex.apply_vitamin_c when applied.
+    _vit_c_applied: bool
 
     # Unicode manipulation: invisible and zero-width character classes
     _INVISIBLE_DISRUPTION = re.compile(
@@ -827,6 +835,8 @@ class EntropicWatch(SentinelCell):
     suggesting a mechanically generated or adversarially crafted payload
     designed to trigger specific token patterns rather than convey meaning.
     """
+    # Set by NutrientPlex.apply_zinc when applied.
+    _zinc_applied: bool
 
     def __init__(self, acuity: float = 0.7):
         super().__init__(acuity)

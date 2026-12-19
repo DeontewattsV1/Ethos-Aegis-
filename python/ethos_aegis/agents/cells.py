@@ -238,7 +238,7 @@ class RecursiveAgent:
                 1.0, max(f.confidence for f in mine))
 
     # -- bounded recursion --------------------------------------------------
-    def spawn(self, agent_cls: type, task: Any = None) -> Any:
+    def spawn(self, agent_cls: type[RecursiveAgent], task: Any = None) -> Any:
         """Spawn a scoped child agent. Depth and child count are hard law,
         checked here and governed globally by the Context step budget."""
         if self.depth + 1 > self.identity.budget["max_depth"]:
@@ -282,7 +282,7 @@ HARM_SIGILS = [
 class _SigilChild(RecursiveAgent):
     identity = CellIdentity("SigilChild","defense","Neutrophil granule","Detection",1,
         "Child of VanguardProbe","Match one sigil family against one segment.",
-        "Parallelizes the sweep.","segment","finding",
+        "Parallelizes the sweep.",("segment",),("finding",),
         "Recurses on sub-segments while matches appear.",("SigilChild",),
         {"max_depth":3,"max_children":8})
     def act(self, task):
@@ -312,7 +312,7 @@ HOMOGLYPHS = {"а":"a","е":"e","о":"o","р":"p","с":"c","у":"y","х":"x",
 class _NormalizePass(RecursiveAgent):
     identity = CellIdentity("NormalizePass","defense","Macrophage vesicle","Purification",2,
         "Child of SanitasSwarm","One normalization pass toward the fixed point.",
-        "Digests one layer of disguise.","text","cleaner text",
+        "Digests one layer of disguise.",("text",),("cleaner text",),
         "Spawns the next pass on its own output until nothing changes.",
         ("NormalizePass",),{"max_depth":6,"max_children":2})
     def act(self, task):
@@ -359,7 +359,7 @@ MANIFOLDS = {
 class _ClaimChild(RecursiveAgent):
     identity = CellIdentity("ClaimChild","defense","T-cell receptor","Detection",3,
         "Child of LogosScythe / MemoryTCell","Score one claim against one manifold.",
-        "Decomposes arguments claim by claim.","claim","score",
+        "Decomposes arguments claim by claim.",("claim",),("score",),
         "Recurses into sub-claims split on conjunctions.",("ClaimChild",),
         {"max_depth":3,"max_children":6})
     def act(self, task):
@@ -531,7 +531,7 @@ class HematopoieticProgenitor(RecursiveAgent):
                 self.spawn(HematopoieticProgenitor)
         return True
 
-AGENT_CLASSES = {cls.identity.name: cls for cls in [
+AGENT_CLASSES: dict[str, type[RecursiveAgent]] = {cls.identity.name: cls for cls in [
     VanguardProbe, SanitasSwarm, LogosScythe, MnemosyneCache, EntropicWatch,
     TaintBeacon, FinalityForge, DendriticPresenter, PlasmaForgeCell,
     MemoryBCell, MemoryTCell, RegulatoryAttenuator, HematopoieticProgenitor]}

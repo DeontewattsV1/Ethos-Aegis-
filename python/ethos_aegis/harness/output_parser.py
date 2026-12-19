@@ -99,7 +99,7 @@ class OutputParser:
                 pass
 
         # ReAct pattern
-        calls = []
+        calls: List[ToolCall] = []
         for m in self._ACTION_RE.finditer(text):
             tool_name  = m.group(1).strip()
             raw_input  = m.group(2).strip()

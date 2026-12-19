@@ -40,7 +40,7 @@ Quick start
 
 from .orchestrator  import AegisHarness
 from .types         import (
-    HarnessConfig, HarnessState, HarnessConfig,
+    HarnessState, HarnessConfig,
     Message, Role, ToolCall, ToolResult, ToolSchema,
     MemoryEntry, TerminationReason, VerificationResult,
 )

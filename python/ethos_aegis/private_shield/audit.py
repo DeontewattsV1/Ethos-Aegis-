@@ -7,7 +7,7 @@ import json
 import secrets
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-from typing import Iterable
+from typing import Any, Iterable
 
 from .models import ActionRequest, PolicyDecision
 
@@ -61,7 +61,7 @@ class AuditChain:
     ) -> AuditReceipt:
         timestamp = timestamp or datetime.now(timezone.utc)
         previous_hash = self._receipts[-1].receipt_hash if self._receipts else self.GENESIS_HASH
-        payload = {
+        payload: dict[str, Any] = {
             "receipt_id": f"agr_{secrets.token_hex(8)}",
             "timestamp": timestamp.isoformat(),
             "subject": request.subject,

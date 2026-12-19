@@ -45,7 +45,7 @@ class AutonomicSentinel:
     def poll_once(self) -> list[MutationActivation]:
         activations = []
         visited = 0
-        candidates = []
+        candidates: list[Path] = []
         inspected = 0
         for directory, dirs, files in os.walk(self.target, followlinks=False):
             dirs[:] = [

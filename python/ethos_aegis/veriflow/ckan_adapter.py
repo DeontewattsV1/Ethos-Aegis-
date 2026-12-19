@@ -6,7 +6,7 @@ import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Mapping, Optional
+from typing import Any, Iterable, Mapping, Optional, Sequence
 
 from ethos_aegis.security.http_transport import validate_http_base_url
 
@@ -138,6 +138,60 @@ class CKANCapabilityMatrix:
                 for name, record in self.capabilities.items()
             },
         }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any]) -> "CKANCapabilityMatrix":
+        """Inverse of to_dict(): restore a persisted capability matrix."""
+        version_payload = payload.get("version")
+        if isinstance(version_payload, Mapping):
+            version = CKANVersion(
+                raw=str(version_payload.get("raw") or "unknown"),
+                major=version_payload.get("major"),
+                minor=version_payload.get("minor"),
+                patch=version_payload.get("patch"),
+                prerelease=version_payload.get("prerelease"),
+            )
+        else:
+            version = CKANVersion.parse(str(version_payload or "unknown"))
+
+        capabilities: dict[str, CapabilityRecord] = {}
+        raw_capabilities = payload.get("capabilities")
+        if isinstance(raw_capabilities, Mapping):
+            for name, raw_record in raw_capabilities.items():
+                if not isinstance(raw_record, Mapping):
+                    continue
+                evidence = [
+                    ProbeEvidence(
+                        name=str(item.get("name") or ""),
+                        ok=bool(item.get("ok")),
+                        source=str(item.get("source") or ""),
+                        detail=str(item.get("detail") or ""),
+                        status_code=item.get("status_code"),
+                        payload=(
+                            dict(item.get("payload"))
+                            if isinstance(item.get("payload"), Mapping)
+                            else None
+                        ),
+                    )
+                    for item in (raw_record.get("evidence") or [])
+                    if isinstance(item, Mapping)
+                ]
+                capabilities[str(name)] = CapabilityRecord(
+                    name=str(raw_record.get("name") or name),
+                    state=str(raw_record.get("state") or "unavailable"),
+                    source=str(raw_record.get("source") or "state_cache"),
+                    detail=str(raw_record.get("detail") or ""),
+                    evidence=evidence,
+                )
+
+        return cls(
+            api_base=str(payload.get("api_base") or ""),
+            version=version,
+            capabilities=capabilities,
+            discovered_plugins=list(payload.get("discovered_plugins") or []),
+            supported_actions=list(payload.get("supported_actions") or []),
+            status_payload=dict(payload.get("status_payload") or {}),
+        )
 
 
 @dataclass(slots=True)
@@ -272,16 +326,17 @@ class CKANClient:
         row_signature_fields: list[str] | None = None,
         resource_dict: Mapping[str, Any] | None = None,
         package_dict: Mapping[str, Any] | None = None,
+        package_id: str | None = None,
     ) -> tuple[str, dict[str, Any], dict[str, Any], dict[str, Any] | None]:
         resource_payload = dict(resource_dict) if resource_dict is not None else dict((self.resource_show(resource_id).get("result") or {}))
         package_payload: dict[str, Any] | None
         if package_dict is not None:
             package_payload = dict(package_dict)
         else:
-            package_id = resource_payload.get("package_id") or resource_payload.get("package")
-            if package_id:
+            known_package_id = resource_payload.get("package_id") or resource_payload.get("package") or package_id
+            if known_package_id:
                 try:
-                    package_payload = dict((self.package_show(str(package_id)).get("result") or {}))
+                    package_payload = dict((self.package_show(str(known_package_id)).get("result") or {}))
                 except Exception:
                     package_payload = None
             else:
@@ -328,10 +383,11 @@ class CKANClient:
         field_names: Optional[list[str]] = None,
         resource_dict: Mapping[str, Any] | None = None,
         package_dict: Mapping[str, Any] | None = None,
+        package_id: str | None = None,
     ) -> CKANIngestionResult:
         resource_payload = dict(resource_dict) if resource_dict is not None else dict((self.resource_show(resource_id).get("result") or {}))
         package_payload: dict[str, Any] | None
-        package_id = resource_payload.get("package_id") or resource_payload.get("package")
+        package_id = resource_payload.get("package_id") or resource_payload.get("package") or package_id
         if package_dict is not None:
             package_payload = dict(package_dict)
         elif package_id:
@@ -493,7 +549,7 @@ class CKANClient:
             )
         return fields
 
-    def _fields_from_rows(self, rows: list[Mapping[str, Any]]) -> list[SchemaField]:
+    def _fields_from_rows(self, rows: Sequence[Mapping[str, Any]]) -> list[SchemaField]:
         names: list[str] = []
         seen: set[str] = set()
         for row in rows:

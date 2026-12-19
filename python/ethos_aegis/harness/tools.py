@@ -28,10 +28,11 @@ def tool(name: str, description: str, parameters: Dict[str, Any],
          readonly: bool = True, risk_level: str = "low"):
     """Decorator that attaches a ToolSchema to a callable."""
     def decorator(fn: Callable) -> Callable:
-        fn._tool_schema = ToolSchema(
+        # Attach the schema for ToolRegistry.register to discover.
+        setattr(fn, "_tool_schema", ToolSchema(
             name=name, description=description,
             parameters=parameters, readonly=readonly, risk_level=risk_level,
-        )
+        ))
         return fn
     return decorator
 
