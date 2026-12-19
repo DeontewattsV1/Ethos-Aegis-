@@ -1,0 +1,32 @@
+# PREPARED for owner-session upload. SHA-pin REPLACE_WITH_SHA actions and
+# grant id-token/attestations permissions only on this release job.
+name: SBOM + Signing + Provenance
+on:
+  release: {types: [published]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  sbom-sign:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # attach SBOM to release
+      packages: write        # push signed image
+      id-token: write        # cosign keyless / attestations
+      attestations: write    # SLSA provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: '3.12'}
+      - name: CycloneDX SBOM (Python)
+        run: |
+          pip install 'cyclonedx-bom==9.0.2'
+          cyclonedx-py environment --output-format JSON --output-file sbom-python.cdx.json
+      - name: CycloneDX SBOM (Node/image) # anchore/sbom-action, pin SHA
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with: {path: ., format: cyclonedx-json, output-file: sbom-repo.cdx.json}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: sbom, path: 'sbom-*.cdx.json'}
+      # TODO(owner): docker build-push by digest, then:
+      #   cosign sign ghcr.io/deontewattsv1/ethos-aegis@<digest>
+      #   actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2 (subject = image digest)
+      #   attach sbom-*.cdx.json to the GitHub release
