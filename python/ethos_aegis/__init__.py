@@ -17,6 +17,18 @@ Quick start:
     print(verdict.axiological_report)
 """
 
+import logging as _logging
+
+# Library logging is quiet by default: a NullHandler on the package logger
+# (and on the per-cell "EthosAegis.*" loggers) keeps the chronicle off
+# stderr until the host application configures logging, e.g.
+# logging.basicConfig(level=logging.INFO).
+for _logger_name in ("ethos_aegis", "EthosAegis"):
+    _package_logger = _logging.getLogger(_logger_name)
+    if not any(isinstance(h, _logging.NullHandler) for h in _package_logger.handlers):
+        _package_logger.addHandler(_logging.NullHandler())
+del _logging, _logger_name, _package_logger
+
 from ethos_aegis.core.aegis import (
     EthosAegis,
     AegisVerdict,
@@ -63,7 +75,8 @@ __all__ = [
     # Core pipeline
     "EthosAegis", "AegisVerdict", "Malignum", "MalignaClass", "CorruptionDepth",
     "SentinelCell", "CytokineCommand",
-    # Seven Sentinel Cells
+    # Pipeline sentinel cells (7 of the 14-cell system; CytokineCommand
+    # above is the eighth defense cell)
     "VanguardProbe", "LogosScythe", "MnemosyneCache", "SanitasSwarm",
     "EntropicWatch", "TaintBeacon", "FinalityForge",
     # Vitality protocol

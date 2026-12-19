@@ -72,7 +72,7 @@ def run_demo(scenario: str = "toolkit") -> None:
             verdict = aegis.adjudicate(payload)
             print(f"\n[{title.upper()}]")
             print(f"  sanctified={verdict.is_sanctified} | depth={verdict.sovereignty_depth.name}")
-            print(f"  threats={len(verdict.maligna_found)} | purification={verdict.purified_payload is not None}")
+            print(f"  threats={len(verdict.maligna_found)} | purification={verdict.purification_applied}")
         vitality = AegisVitality(aegis)
         health = vitality.health_report()
         print(f"\n[VITALITY] report type={type(health).__name__}")

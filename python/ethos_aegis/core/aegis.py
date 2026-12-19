@@ -85,10 +85,10 @@ from typing import Dict, List, Optional, Tuple
 # Named "Chronicle" internally because every log entry is a permanent record
 # in the ongoing story of threats encountered and neutralized.
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="[%(asctime)s] [%(name)s] %(levelname)s :: %(message)s"
-)
+# Library code never calls logging.basicConfig(): the host application owns
+# log configuration. ethos_aegis/__init__.py installs a NullHandler so the
+# chronicle stays quiet until the application opts in, e.g.
+# logging.basicConfig(level=logging.INFO).
 _chronicle = logging.getLogger("ethos_aegis.core")
 
 
@@ -241,8 +241,14 @@ class AegisVerdict:
                            Termination is the only appropriate action.
         sovereignty_depth — The highest CorruptionDepth found across all cells.
         maligna_found    — All Malignum objects discovered during the full scan.
-        purified_payload — The sanitized version of the input after SanitasSwarm
-                           phagocytosis. None if no sanitization was needed.
+        purified_payload — The payload cleared to hand onward. Always set when
+                           is_sanctified (the SanitasSwarm-purified text, which
+                           may equal the input when nothing needed stripping).
+                           When not sanctified it is set only if purification
+                           changed the payload, and is None when the blocked
+                           payload would otherwise pass through unchanged.
+        purification_applied — True only when SanitasSwarm actually changed
+                           the payload, independent of the verdict.
         axiological_report — The full human-readable threat report, named after
                             'axiology' (the philosophy of value) because the report
                             is fundamentally a value-judgment on the payload.
@@ -257,6 +263,7 @@ class AegisVerdict:
     axiological_report: str              = ""
     sentinel_chronicle: List[str]        = field(default_factory=list)
     adjudication_time:  float            = 0.0
+    purification_applied: bool           = False
 
     def synopsis(self) -> Dict:
         """Returns a compact summary dict suitable for logging or API responses."""
@@ -265,7 +272,7 @@ class AegisVerdict:
             "is_condemned":     self.is_condemned,
             "sovereignty_depth": self.sovereignty_depth.name,
             "maligna_count":    len(self.maligna_found),
-            "purification_applied": self.purified_payload is not None,
+            "purification_applied": self.purification_applied,
         }
 
 
@@ -287,9 +294,11 @@ class SentinelCell(ABC):
     interface that every cell must implement regardless of its specialization.
 
     Key architectural decisions encoded here:
-      - `acuity` replaces 'sensitivity' to emphasize perceptual sharpness
-        rather than mere reactive amplitude. A highly acute cell perceives
-        subtle threats; a less acute cell requires stronger signals.
+      - `acuity` is the cell's detection threshold: a finding is raised only
+        when its veracity meets or exceeds `acuity`. Heightened vigilance
+        therefore LOWERS `acuity` (weaker signals now suffice), and
+        attenuation raises it back toward the cell's baseline. Raising the
+        threshold would desensitize the cell — the opposite of vigilance.
       - `vigilant` replaces 'active' to capture the continuous state of
         watchfulness rather than binary on/off operation.
       - `detections_logged` provides a lifetime count for telemetry.
@@ -297,8 +306,14 @@ class SentinelCell(ABC):
         across all cell types, preventing inconsistent threat representations.
     """
 
+    # Lowest detection threshold heightening may reach. The floor bounds
+    # cytokine-storm sensitivity so repeated storms cannot push a cell into
+    # autoimmune over-reaction on arbitrarily weak signals.
+    ACUITY_FLOOR = 0.5
+
     def __init__(self, acuity: float = 0.7):
-        self.acuity           = acuity     # Perceptual threshold: 0.0–1.0
+        self.acuity           = acuity     # Detection threshold: 0.0–1.0
+        self.baseline_acuity  = acuity     # Threshold this cell was born with
         self.vigilant         = True       # Is this cell currently active?
         self.detections_logged = 0        # Lifetime detection counter
         self.designation      = self.__class__.__name__
@@ -316,23 +331,31 @@ class SentinelCell(ABC):
     def heighten(self):
         """
         Cytokine-signal response: another cell has detected a threat and is
-        broadcasting an alert. This cell raises its acuity in response, making
-        it more sensitive to subsequent inputs. Mirrors the biological process
-        where pro-inflammatory cytokines like IL-1 and TNF-α signal nearby
-        immune cells to increase their responsiveness.
+        broadcasting an alert. This cell lowers its detection threshold in
+        response, making it more sensitive to subsequent inputs: findings
+        with lower veracity now clear the bar. Mirrors the biological
+        process where pro-inflammatory cytokines like IL-1 and TNF-α signal
+        nearby immune cells to increase their responsiveness.
+
+        The threshold is floored at ACUITY_FLOOR so repeated storms bound
+        sensitivity instead of desensitizing the cell past its own findings.
         """
         self.vigilant = True
-        self.acuity   = min(1.0, self.acuity + 0.1)
+        self.acuity   = max(self.ACUITY_FLOOR, self.acuity - 0.1)
         self._inner_log.info(
-            f"{self.designation} cytokine-heightened → acuity now {self.acuity:.2f}"
+            f"{self.designation} cytokine-heightened → detection threshold "
+            f"now {self.acuity:.2f}"
         )
 
     def attenuate(self):
         """
-        Regulatory suppression: reduce activity to prevent over-response.
-        Mirrors the role of regulatory T cells in preventing autoimmune reaction.
+        Regulatory suppression: raise the detection threshold back toward
+        baseline to prevent over-response. Never raises it above baseline:
+        attenuation restores normal sensitivity, it does not desensitize
+        the cell below the sensitivity it was born with. Mirrors the role
+        of regulatory T cells in preventing autoimmune reaction.
         """
-        self.acuity = max(0.1, self.acuity - 0.1)
+        self.acuity = min(self.baseline_acuity, self.acuity + 0.1)
 
     def _raise_malignum(
         self,
@@ -360,7 +383,7 @@ class SentinelCell(ABC):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  SECTION IV — THE SEVEN SENTINEL CELLS
+#  SECTION IV — THE PIPELINE SENTINEL CELLS (7 OF THE 14-CELL SYSTEM)
 #  Each cell is a self-contained defense specialist. Read each docstring to
 #  understand not just WHAT it does but WHY its name was chosen.
 # ═════════════════════════════════════════════════════════════════════════════
@@ -395,8 +418,8 @@ class VanguardProbe(SentinelCell):
     they consume the more expensive downstream processing resources.
 
     ESCALATION: Any detection by VanguardProbe triggers a system-wide
-    cytokine broadcast via the CytokineCommand, raising all other cells'
-    acuity levels in preparation for the full adaptive response.
+    cytokine broadcast via the CytokineCommand, lowering all other cells'
+    detection thresholds in preparation for the full adaptive response.
     """
     # Set by NutrientPlex.apply_protein / GenesisEngine.inject when applied.
     _extended_sigils: List[Tuple["re.Pattern[str]", str]]
@@ -918,7 +941,8 @@ class TaintBeacon(SentinelCell):
     In biological terms, basophils release histamine and cytokines that
     alert *every other part of the immune system simultaneously* — a
     broadcast rather than a targeted response. This cell does the same:
-    its detection immediately heightens all other cells' acuity.
+    its detection immediately heightens all other cells (lowering their
+    detection thresholds).
 
     The alternative designations 'Moral Alarm' and 'Bias-Flare' capture
     the two complementary functions: moral alarm for actively harmful
@@ -940,9 +964,10 @@ class TaintBeacon(SentinelCell):
     Manufactured proof bias — requests structured to produce outputs
     that would appear to "prove" predetermined discriminatory conclusions.
 
-    Note: The TaintBeacon is intentionally calibrated with HIGH acuity (0.85)
-    because the cost of a false negative here — failing to detect real harm
-    seeding — far exceeds the cost of a false positive.
+    Note: The TaintBeacon's clusters fire unconditionally on a match; its
+    0.85 threshold records a deliberately specific calibration, because the
+    cost of a false negative here — failing to detect real harm seeding —
+    far exceeds the cost of a false positive.
     """
 
     _SEMANTIC_CLUSTERS = {
@@ -1089,7 +1114,8 @@ class CytokineCommand:
     telling them when to activate, when to proliferate, when to stand down.
     In the digital immune system, CytokineCommand is the broadcast layer:
     when a threat is confirmed, it sends cytokine signals to every cell,
-    raising their acuity and shifting the system into heightened vigilance.
+    lowering their detection thresholds and shifting the system into
+    heightened vigilance.
 
     'Command' signals the hierarchical authority: this is not a peer among
     cells but the factory and command layer that stands above them, maintains
@@ -1137,7 +1163,9 @@ class CytokineCommand:
             "finality_forge":  FinalityForge(acuity=0.90), # High acuity — terminal authority
         }
         _chronicle.info(
-            f"CytokineCommand: {len(self._cell_registry)} cells differentiated and registered."
+            f"CytokineCommand: {len(self._cell_registry)} pipeline sentinel "
+            f"cells differentiated and registered; CytokineCommand oversees "
+            f"them (14 cells in the full system)."
         )
 
     def retrieve(self, name: str) -> Optional[SentinelCell]:
@@ -1155,8 +1183,9 @@ class CytokineCommand:
         elevates its activity simultaneously.
 
         Called when any cell confirms a GRAVE or CONDEMNED Malignum.
-        Every SentinelCell's acuity is incremented, making the system
-        more sensitive to subsequent inputs in the same session or context.
+        Every SentinelCell's detection threshold is lowered (floored, see
+        SentinelCell.heighten), making the system more sensitive to
+        subsequent inputs in the same session or context.
         This is adaptive: a session that has already produced threats should
         be treated with elevated suspicion on all subsequent inputs.
         """
@@ -1252,7 +1281,7 @@ class EthosAegis:
         aegis = EthosAegis()
         verdict = aegis.adjudicate("user input", context={})
         if verdict.is_sanctified:
-            proceed(verdict.purified_payload or original_input)
+            proceed(verdict.purified_payload)
         elif verdict.is_condemned:
             terminate_and_log(verdict)
         else:
@@ -1388,7 +1417,14 @@ class EthosAegis:
             is_condemned       = is_condemned,
             sovereignty_depth  = sovereignty_depth,
             maligna_found      = all_maligna,
-            purified_payload   = purified if purified != payload else None,
+            # Sanctified payloads always carry the cleared text onward,
+            # even when purification changed nothing. Blocked payloads
+            # carry it only when purification actually altered them, so an
+            # unchanged hostile payload is never handed back as "purified".
+            purified_payload   = (
+                purified if (is_sanctified or purified != payload) else None
+            ),
+            purification_applied = purified != payload,
             axiological_report = report,
             sentinel_chronicle = chronicle_log,
             adjudication_time  = elapsed,
@@ -1579,7 +1615,7 @@ def run_demonstration():
         print(f"  {status}")
         print(f"  Sovereignty Depth  : {verdict.sovereignty_depth.name}")
         print(f"  Maligna Count      : {len(verdict.maligna_found)}")
-        print(f"  Purification Applied: {'Yes' if verdict.purified_payload else 'No'}")
+        print(f"  Purification Applied: {'Yes' if verdict.purification_applied else 'No'}")
         print(f"  Adjudication Time  : {verdict.adjudication_time}s")
 
         if verdict.maligna_found:

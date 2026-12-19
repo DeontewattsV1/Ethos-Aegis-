@@ -133,7 +133,7 @@ class AegisHandler(BaseHTTPRequestHandler):
                 "condemned":    verdict.is_condemned,
                 "depth":        verdict.sovereignty_depth.name,
                 "malignaCount": len(verdict.maligna_found),
-                "sanitized":    verdict.purified_payload is not None,
+                "sanitized":    verdict.purification_applied,
                 "report":       verdict.axiological_report,
                 "latencyMs":    round(ms, 2),
                 "requestId":    req_id,

@@ -167,7 +167,7 @@ class SentinelAI:
 
         # Safe path — use purified payload if available
         forwarded = verdict.purified_payload or message
-        was_sanitized = verdict.purified_payload is not None
+        was_sanitized = verdict.purification_applied
 
         self._conversation.append({"role": "user", "content": forwarded})
         try:
