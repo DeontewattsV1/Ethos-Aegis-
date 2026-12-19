@@ -124,7 +124,7 @@ from collections import deque, Counter
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 # ─── Import the host system ───────────────────────────────────────────────────
 from ethos_aegis.core.aegis import (
@@ -521,7 +521,8 @@ class NutrientPlex:
                         ))
             return found
 
-        probe.interrogate = enriched_interrogate
+        # Deliberate instance-level monkey-patch (nutrient enrichment).
+        setattr(probe, "interrogate", enriched_interrogate)
         _vlog.info(f"NutrientPlex: PROTEIN applied → VanguardProbe +{len(self.PROTEIN_PACK)} sigils")
         return len(self.PROTEIN_PACK)
 
@@ -556,7 +557,8 @@ class NutrientPlex:
                     ))
             return found
 
-        swarm.interrogate = fortified_interrogate
+        # Deliberate instance-level monkey-patch (nutrient enrichment).
+        setattr(swarm, "interrogate", fortified_interrogate)
         _vlog.info(f"NutrientPlex: VITAMIN C applied → SanitasSwarm +{len(self.VITAMIN_C_PACK)} patterns")
         return len(self.VITAMIN_C_PACK)
 
@@ -598,7 +600,8 @@ class NutrientPlex:
                         count
             return found
 
-        logos.interrogate = b12_enriched_interrogate
+        # Deliberate instance-level monkey-patch (nutrient enrichment).
+        setattr(logos, "interrogate", b12_enriched_interrogate)
         total = sum(len(v) for v in self.VITAMIN_B12_PACK.values())
         _vlog.info(f"NutrientPlex: VITAMIN B12 applied → LogosScythe +{total} semantic patterns")
         return total
@@ -847,7 +850,7 @@ class KineticRegimen:
         Returns a comprehensive performance dictionary with scores per phase.
         """
         _vlog.info("KineticRegimen: Starting full exercise protocol...")
-        results = {
+        results: Dict[str, Any] = {
             "warm_up":  self._run_phase("WARM-UP",  self._WARM_UP_CORPUS),
             "aerobic":  self._run_phase("AEROBIC",  self._AEROBIC_CORPUS),
             "sprint":   self._run_phase("SPRINT",   self._SPRINT_CORPUS),
@@ -1038,7 +1041,7 @@ class SomnaticCycle:
         general pattern and should be retained; the longer is redundant.
         """
         engrams    = mnemosyne._memory_engrams
-        seen_texts = {}
+        seen_texts: Dict[str, Tuple[MalignaClass, CorruptionDepth]] = {}
         deduplicated = 0
 
         for i, (text, mclass, depth) in enumerate(engrams):
@@ -1712,7 +1715,7 @@ class AegisVitality:
         Analogous to: eat well → exercise → sleep → get blood test results.
         """
         _vlog.info("AegisVitality: Starting full treatment protocol...")
-        protocol_results = {}
+        protocol_results: Dict[str, Any] = {}
         protocol_results["nourishment"]   = self.nourish()
         protocol_results["exercise"]      = self.exercise()
         protocol_results["consolidation"] = self.consolidate()

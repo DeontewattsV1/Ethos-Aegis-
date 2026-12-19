@@ -4,7 +4,7 @@ import ast
 import math
 from dataclasses import dataclass
 from statistics import mean
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping, Sequence
 
 from .ckan_adapter import CKANCapabilityMatrix, SchemaField
 from .law_engine import FormulaCandidate, UniversalVeriflowLaw
@@ -21,7 +21,7 @@ _ALLOWED_UNARYOPS = {
     ast.UAdd: lambda a: +a,
     ast.USub: lambda a: -a,
 }
-_ALLOWED_CALLS = {
+_ALLOWED_CALLS: dict[str, Callable[..., float]] = {
     "abs": abs,
     "sqrt": math.sqrt,
     "log": lambda x: math.log(max(x, 1e-12)),
@@ -117,7 +117,7 @@ class FormulaForge:
 
     def discover_best_formula(
         self,
-        rows: list[Mapping[str, Any]],
+        rows: Sequence[Mapping[str, Any]],
         target_field: str,
         feature_fields: list[str],
         *,
@@ -173,7 +173,7 @@ class FormulaForge:
             raise ValueError("No candidate formulas could be generated.")
         return max(candidates, key=lambda candidate: candidate.score)
 
-    def score_expression(self, expression: str, rows: list[Mapping[str, Any]], target_field: str) -> dict[str, float]:
+    def score_expression(self, expression: str, rows: Sequence[Mapping[str, Any]], target_field: str) -> dict[str, float]:
         parsed = ast.parse(expression, mode="eval")
         total_error = 0.0
         predicted = []
@@ -201,7 +201,7 @@ class FormulaForge:
         score = 0.7 * fit + 0.3 * coverage
         return {"score": score, "fit": fit, "coverage": coverage, "stability": max(0.0, stability)}
 
-    def _single_feature_linear_fit(self, rows: list[Mapping[str, Any]], feature: str, target: str) -> dict[str, float | str]:
+    def _single_feature_linear_fit(self, rows: Sequence[Mapping[str, Any]], feature: str, target: str) -> dict[str, float | str]:
         points = []
         for row in rows:
             try:

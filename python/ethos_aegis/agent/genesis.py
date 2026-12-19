@@ -38,7 +38,7 @@ class SynthesizedSigil:
 
 
 class GenesisEngine:
-    """
+    r"""
     ░░ GENESIS ENGINE — The Autonomous Pattern Synthesizer ░░
 
     The GenesisEngine operates in three autonomous phases:

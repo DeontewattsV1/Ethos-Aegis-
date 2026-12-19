@@ -8,16 +8,22 @@ from pathlib import Path
 from typing import Any, Mapping, Optional
 
 try:
-    from ethos_aegis.agent.scaffolds.task_verifier_mesh import DeterministicVerifier
+    from ethos_aegis.agent.scaffolds.task_verifier_mesh import (
+        DeterministicVerifier as _DeterministicVerifier,
+    )
 except ModuleNotFoundError:
     class _PortableVerificationResult:
         def __init__(self, passed: bool = True, issue_type: str = "") -> None:
             self.passed = passed
             self.issue_type = issue_type
 
-    class DeterministicVerifier:  # type: ignore[override]
+    class _DeterministicVerifier:  # type: ignore[no-redef]
+        # Fallback when the scaffolds package is unavailable: verification
+        # is a no-op pass so ingestion still proceeds.
         def verify_source_snapshot(self, payload: str) -> _PortableVerificationResult:
             return _PortableVerificationResult()
+
+DeterministicVerifier = _DeterministicVerifier
 
 from .ckan_adapter import CKANCapabilityMatrix, CKANClient, CKANIngestionResult, IngestionAttempt, SchemaField
 from .question_answering import AnswerRecord, VeriflowReasoner
@@ -178,13 +184,13 @@ class VeriflowImmuneSystem:
             self._cache[resource_id] = restored
             return restored
 
-        ingest_kwargs = {
+        ingest_kwargs: dict[str, Any] = {
             "package_id": package_id,
             "capability_matrix": matrix,
             "limit": limit,
             "offset": offset,
             "filters": filters,
-            "fields": field_names,
+            "field_names": field_names,
         }
         if resource_snapshot is not None:
             ingest_kwargs["resource_dict"] = resource_snapshot
@@ -193,7 +199,7 @@ class VeriflowImmuneSystem:
 
         ingestion = self.ckan.ingest_resource(resource_id, **ingest_kwargs)
         if not fingerprint_ready:
-            fallback_payload = {
+            fallback_payload: dict[str, Any] = {
                 "mode": "ingestion_digest_fallback",
                 "reason": "upstream fingerprint unavailable",
                 "ingestion_path": ingestion.path,

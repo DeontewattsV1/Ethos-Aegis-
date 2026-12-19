@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from statistics import mean
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
 from .ckan_adapter import CKANCapabilityMatrix, SchemaField
 from .formula_forge import FormulaForge
@@ -51,7 +51,7 @@ class VeriflowReasoner:
     def answer(
         self,
         question: str,
-        rows: list[Mapping[str, Any]],
+        rows: Sequence[Mapping[str, Any]],
         fields: list[SchemaField],
         *,
         target_field: str | None = None,
