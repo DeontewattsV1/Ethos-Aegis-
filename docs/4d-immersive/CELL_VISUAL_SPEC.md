@@ -10,7 +10,7 @@ The illustrated defense cells align with the biological metaphors used in the re
 | Gold leukocyte | `finality` — FinalityForge | Warm luminous membrane, three-lobed nucleus, gold cytoplasm and granular inclusions | Adjudication / neutralization animation |
 | Other defense cells | 2D board's per-cell palette | Same leukocyte anatomy with soft identity-specific tint | LogosScythe, MnemosyneCache, TaintBeacon, CytokineCommand, other selected cells |
 
-The SVG uses reusable symbols `#cellT` and `#cellG` for its existing SMIL attack/recovery loops. The WebGL board uses shared Three.js geometries to keep rendered cells visually consistent without duplicating heavy meshes for each entity. The same WebGL page is maintained in both `board.html` and `docs/4d-immersive/index.html`. The compact 2D board at `docs/aegis-brief/board.html` uses Canvas-drawn counterparts.
+The SVG uses reusable symbols `#cellT` and `#cellG` for its existing SMIL attack/recovery loops. The WebGL board uses shared Three.js geometries to keep rendered cells visually consistent without duplicating heavy meshes for each entity. The canonical WebGL page is `board.html` at the repository root; `docs/4d-immersive/index.html` is a redirect stub to it that preserves the query string and hash. The compact 2D board at `docs/aegis-brief/board.html` uses Canvas-drawn counterparts.
 
 The pipeline strip and query-link interface are unchanged; threat-specific query parameters, orbit/zoom, pause, quality fallback, and response animations continue to operate.
 
@@ -18,4 +18,4 @@ The pipeline strip and query-link interface are unchanged; threat-specific query
 
 ## Validation
 
-`python -m pytest python/tests/test_board_cell_visual_contract.py` verifies the SVG cell parts, mirrored WebGL pages, retained scene controls, and diagram links. Inspect the animated SVG in the README and the live WebGL page in a browser with Three.js available to verify appearance and motion.
+`python -m pytest python/tests/test_board_cell_visual_contract.py` verifies the SVG cell parts, the canonical WebGL board and its redirect stub, retained scene controls, and diagram links. Inspect the animated SVG in the README and the live WebGL page in a browser with Three.js available to verify appearance and motion.

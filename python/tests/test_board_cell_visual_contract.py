@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 SVG = ROOT / "assets" / "brand" / "aegis-4d-video-board.svg"
 WEB_BOARD = ROOT / "board.html"
-MIRROR = ROOT / "docs" / "4d-immersive" / "index.html"
+REDIRECT = ROOT / "docs" / "4d-immersive" / "index.html"
 BRIEF = ROOT / "docs" / "aegis-brief" / "board.html"
 
 
@@ -25,9 +25,16 @@ def test_readme_animation_uses_distinct_biological_cell_symbols():
     assert "not a live scanner" in raw.lower()
 
 
-def test_3d_pages_are_mirrors_with_leukocyte_anatomy_and_scene_controls():
+def test_canonical_board_keeps_anatomy_and_immersive_path_redirects():
     live = WEB_BOARD.read_text(encoding="utf-8")
-    assert live == MIRROR.read_text(encoding="utf-8")
+    stub = REDIRECT.read_text(encoding="utf-8")
+    assert stub != live
+    assert len(stub) < len(live)
+    for token in ('location.replace("../../board.html" + location.search + location.hash)',
+                  '<meta http-equiv="refresh" content="0; url=../../board.html">',
+                  '<link rel="canonical" href="https://deontewattsv1.github.io/Ethos-Aegis-/board.html">',
+                  '<a href="../../board.html">'):
+        assert token in stub, token
     for token in ("function makeCell(role = 'sentinel')", "nucleusGeo",
                   "pseudopodGeo", "granuleGeo", "leukocytePalette",
                   "role,nucleus", "makeCell(i % 3 === 0 ? 'finality' : 'sentinel')",
