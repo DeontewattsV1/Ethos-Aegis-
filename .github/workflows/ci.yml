@@ -30,14 +30,17 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
           cache: pip
           cache-dependency-path: python/pyproject.toml
       - name: Install lint tooling
         run: pip install ruff mypy
+      # Non-blocking until ruff/mypy are verified clean on main; once a
+      # clean run is on record, drop the trailing "|| true" from both
+      # steps to make lint a required gate. See docs/PRODUCTION-PHASE2-3.md.
       - name: ruff check
         run: ruff check . --select F811,W605,E711,E712 --ignore E501 || true
       - name: mypy
@@ -52,7 +55,7 @@ jobs:
     needs: lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Reject Windows-invalid tracked paths
         shell: python
         run: |
@@ -98,7 +101,7 @@ jobs:
           print(f"Windows path compatibility OK: {len(paths)} tracked paths checked.")
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 2 — PYTHON MATRIX (3.15)
+  # JOB 2 — PYTHON MATRIX (3.10, 3.11, 3.12, 3.15)
   # ───────────────────────────────────────────────────────────────────────────
   python:
     name: Python ${{ matrix.python-version }}
@@ -110,10 +113,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.15"]
+        python-version: ["3.10", "3.11", "3.12", "3.15"]
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -130,7 +133,7 @@ jobs:
             --cov-report=term-missing \
             --junitxml=reports/pytest-${{ matrix.python-version }}.xml \
             -v
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: pytest-results-${{ matrix.python-version }}
@@ -151,8 +154,8 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
           cache: pip
@@ -166,7 +169,7 @@ jobs:
             --tb=short \
             --junitxml=reports/private-shield-macos.xml \
             -v
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: private-shield-macos-results
@@ -185,8 +188,8 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
           cache: pip
@@ -199,7 +202,7 @@ jobs:
       - name: Run Private Shield cross-platform tests
         shell: pwsh
         run: python -m pytest tests/private_shield/ --tb=short --junitxml=reports/private-shield-windows.xml -v
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: private-shield-windows-results
@@ -216,8 +219,8 @@ jobs:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
           cache: pip
@@ -235,7 +238,7 @@ jobs:
             --skip B101,B110,B311,B404,B602,B603
       - name: pip-audit — supply chain audit
         run: pip-audit --desc -f json -o reports/pip-audit.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: security-reports
@@ -254,8 +257,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
           cache: pip
@@ -282,15 +285,75 @@ jobs:
           "
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 7 — PIPELINE REPORT
+  # JOB 7 — HULUDWATCH AI-HULUD GATE
+  # Scans the agent-config / workflow / package surface as inert text with
+  # the in-repo scanner (python/ethos_aegis/agents/hulud_watch.py). Any
+  # finding fails the job. Defense docs and scanner source/tests are out
+  # of scope: they quote the indicators and would self-match.
+  # ───────────────────────────────────────────────────────────────────────────
+  huludwatch:
+    name: HuludWatch AI-Hulud Gate
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_DEFAULT }}
+      - name: HuludWatch unit tests
+        run: |
+          python -m pip install pytest
+          python -m pytest python/tests/test_hulud_watch.py -v -p no:cacheprovider
+      - name: HuludWatch scan of agent-config and workflow surface
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "python")
+          from ethos_aegis.agents.hulud_watch import scan_files
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"])
+          paths = [p.decode("utf-8", "surrogateescape")
+                   for p in tracked.split(b"\0") if p]
+
+          def candidate(path):
+              name = path.rsplit("/", 1)[-1]
+              return (
+                  path == ".github/setup.js"
+                  or name in {"setup_bun.js", "bun_environment.js", "package.json"}
+                  or path.endswith((".claude/settings.json",
+                                    ".gemini/settings.json",
+                                    ".vscode/tasks.json"))
+                  or path.startswith(".cursor/") or "/.cursor/" in path
+                  or (path.startswith(".github/workflows/")
+                      and path.endswith((".yml", ".yaml")))
+              )
+
+          files = {p: Path(p).read_text(encoding="utf-8", errors="replace")
+                   for p in paths if candidate(p)}
+          report = scan_files(files)
+          print(f"Scanned {len(files)} candidate files as inert text.")
+          print(report.summary())
+          if report.findings or report.verdict != "SANCTIFIED":
+              print("::error::HuludWatch findings present; see summary "
+                    "above and docs/ai-hulud-defense.md before acting.")
+              sys.exit(1)
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # JOB 8 — PIPELINE REPORT
   # ───────────────────────────────────────────────────────────────────────────
   report:
     name: Pipeline Report
-    needs: [lint, python, macos, windows_paths, windows, security, sandbox]
+    needs: [lint, python, macos, windows_paths, windows, security, sandbox, huludwatch]
     runs-on: ubuntu-latest
     if: always()
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: all-reports/
         continue-on-error: true
@@ -301,12 +364,13 @@ jobs:
             echo ""
             echo "| Job | Result |"
             echo "|-----|--------|"
-            echo "| Python 3.15 | ${{ needs.python.result }} |"
+            echo "| Python 3.10 / 3.11 / 3.12 / 3.15 | ${{ needs.python.result }} |"
             echo "| macOS Private Shield | ${{ needs.macos.result }} |"
             echo "| Windows Path Compatibility | ${{ needs.windows_paths.result }} |"
             echo "| Windows Private Shield | ${{ needs.windows.result }} |"
             echo "| Security Scan | ${{ needs.security.result }} |"
             echo "| Sandbox Isolation | ${{ needs.sandbox.result }} |"
+            echo "| HuludWatch AI-Hulud Gate | ${{ needs.huludwatch.result }} |"
             echo ""
             echo "**Commit:** \`${{ github.sha }}\`"
             echo "**Branch:** \`${{ github.ref_name }}\`"
@@ -321,10 +385,11 @@ jobs:
           WINDOWS_RESULT: ${{ needs.windows.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
           SANDBOX_RESULT: ${{ needs.sandbox.result }}
+          HULUDWATCH_RESULT: ${{ needs.huludwatch.result }}
         shell: bash
         run: |
           failed=0
-          for gate in LINT PYTHON MACOS WINDOWS_PATHS WINDOWS SECURITY SANDBOX; do
+          for gate in LINT PYTHON MACOS WINDOWS_PATHS WINDOWS SECURITY SANDBOX HULUDWATCH; do
             variable="${gate}_RESULT"
             outcome="${!variable}"
             if [ "${outcome}" != "success" ]; then
