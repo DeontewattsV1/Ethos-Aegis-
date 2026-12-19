@@ -47,13 +47,21 @@ Every biological defense mechanism is mapped into rigorous computational infrast
 ### 🧬 Interactive 3D Cell Atlas — Enter the Body
 
 <p align="center">
-  <a href="https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y">
+  <a href="https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html">
     <img src="./assets/brand/cells-navigation.gif" alt="Ethos Aegis 3D Cell Atlas — click to enter the interactive experience" width="100%" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y"><img src="https://img.shields.io/badge/▶_ENTER_THE_3D_CELL_ATLAS-orbit_·_isolate_·_open_every_cell-C9A84C?style=for-the-badge&labelColor=050607" alt="Enter the interactive 3D Cell Atlas" /></a>
+  <a href="https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html"><img src="https://img.shields.io/badge/▶_ENTER_THE_3D_CELL_ATLAS-orbit_·_isolate_·_open_every_cell-C9A84C?style=for-the-badge&labelColor=050607" alt="Enter the interactive 3D Cell Atlas" /></a>
+</p>
+
+<p align="center">
+  <a href="https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html"><strong>Launch the standalone 3D Cell Atlas</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./docs/aegis-brief/docutype.html">HTML source</a>
+  &nbsp;·&nbsp;
+  <a href="https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y">Original hosted mirror</a>
 </p>
 
 GitHub cannot run WebGL inside a README, so the atlas lives one click away — the preview above is the doorway. Inside, every cell is a standalone living 3D organism in a gold instrument ring: **orbit it, click to isolate it, open it into a cutaway, toggle membrane / nucleus / granules / receptors / signals, and hover or tap anything** — every part answers with its **Name · Source · Use · How it completes the system**.
@@ -84,7 +92,7 @@ flowchart LR
 
 **How it completes the system:** Opens the pipeline; without it nothing is seen.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -94,7 +102,7 @@ flowchart LR
 
 **How it completes the system:** Reveals what VanguardProbe flagged so LogosScythe judges the real payload.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -104,7 +112,7 @@ flowchart LR
 
 **How it completes the system:** Separates persuasion from instruction before memory is consulted.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -114,7 +122,7 @@ flowchart LR
 
 **How it completes the system:** Second encounters are recognized instantly; the system learns.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -124,7 +132,7 @@ flowchart LR
 
 **How it completes the system:** Keeps the body from being exhausted into compliance.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -134,7 +142,7 @@ flowchart LR
 
 **How it completes the system:** Raises acuity everywhere at once when taint is confirmed.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -144,7 +152,7 @@ flowchart LR
 
 **How it completes the system:** Issues the verdict; never scans, never executes tools.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 <details>
@@ -154,7 +162,7 @@ flowchart LR
 
 **How it completes the system:** Births, enrolls, attests, quarantines; can only withhold, never grant.
 
-[Open in the 3D atlas](https://muse.ai/s/ethos-aegis-3d-cell-atlas-px07esxlnfjdxb/6Q129zOA0gwPJWf0yTxhZgv0tPvwR2u0xiMhWNuyM4Y)
+[Open in the 3D atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docutype.html)
 </details>
 
 Plus the six-cell immunization family in the atlas gallery: Dendritic Presenter, Plasma Forge Cell, Memory B-Cell, Memory T-Cell, Regulatory Attenuator, Hematopoietic Progenitor — 14 standalone renders with downloads and Open-in-3D isolation.
