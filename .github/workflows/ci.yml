@@ -38,13 +38,10 @@ jobs:
           cache-dependency-path: python/pyproject.toml
       - name: Install lint tooling
         run: pip install ruff mypy
-      # Non-blocking until ruff/mypy are verified clean on main; once a
-      # clean run is on record, drop the trailing "|| true" from both
-      # steps to make lint a required gate. See docs/PRODUCTION-PHASE2-3.md.
       - name: ruff check
-        run: ruff check . --select F811,W605,E711,E712 --ignore E501 || true
+        run: ruff check . --select F811,W605,E711,E712 --ignore E501
       - name: mypy
-        run: mypy ethos_aegis/ --ignore-missing-imports --no-strict-optional --no-error-summary 2>&1 | tail -5 || true
+        run: mypy ethos_aegis/ --ignore-missing-imports --no-strict-optional --no-error-summary 2>&1 | tail -5
 
   # ───────────────────────────────────────────────────────────────────────────
   # WINDOWS PATH COMPATIBILITY GATE
