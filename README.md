@@ -224,6 +224,8 @@ This repository holds a few distributions side by side. Know which one you're to
 | `sdk/` | Node / Python / Go / Rust SDKs | see each SDK |
 | `docs/`, `assets/` | Documentation, the atlas, brand and cell visuals | CC0-1.0 |
 
+The full component-by-component table, including each SDK and the commercial path, is in [`docs/LICENSING.md`](docs/LICENSING.md); how versions and releases work is in [`docs/RELEASING.md`](docs/RELEASING.md).
+
 The governance engine installs separately (`python -m pip install -e .` from the root). The two distributions are deliberately separated so neither can overwrite the other's name.
 
 There's also an **AEGIS-750** in development — the immune architecture reimagined as a patient monitor for AI systems, every cell a vital sign. It doesn't have a public demo yet; when it does, it will be linked here, not teased.

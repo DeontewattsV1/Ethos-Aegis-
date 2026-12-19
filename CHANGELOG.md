@@ -1,5 +1,48 @@
 # Changelog
 
+All notable changes to this project are documented here, newest first.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning follows [docs/RELEASING.md](docs/RELEASING.md) — each
+distribution (Python core, governance engine, SDKs, visuals) versions
+independently, and the Unreleased section collects what has landed since
+the last tag.
+
+## Unreleased
+
+### Added
+
+- **The 14 cells, photo-grade.** Every defense and immunization cell now
+  has a photorealistic, microscopy-grade render — translucent living
+  membranes, violet lobed nuclei, granules, Y-receptors, gold instrument
+  rings — in the README gallery, with the full-resolution 3840×3840 PNGs
+  published as the `cells-4k-v1` release. Synthetic simulation /
+  anatomical metaphor, as always.
+- **Canonical URLs.** README, citation, and package metadata now point at
+  one canonical home for the project instead of a spread of stale links.
+- **Release discipline docs.** `docs/RELEASING.md` (one versioning scheme,
+  tag rules, pre-tag checklist, Docker/SBOM notes) and
+  `docs/LICENSING.md` (license per distribution, in one table).
+
+### Changed
+
+- **CI is a real gate now.** Python 3.10–3.15 test matrix, GitHub Actions
+  pinned by commit SHA, a HuludWatch supply-chain gate, and ruff + mypy
+  as blocking checks with the codebase clean under both.
+- **Docker image hardened.** Base image pinned by digest, non-root user,
+  a healthcheck that verifies the SDK loads. `docker-compose.yml` now
+  matches the image that actually exists.
+
+### Removed
+
+- **release-please retired.** Its config and manifest are gone and this
+  changelog is hand-maintained per `docs/RELEASING.md`; it only ever
+  covered the root docs scaffold.
+
+### Fixed
+
+- **Quickstart tolerance bug.** The getting-started path no longer trips
+  over its own tolerance check on a clean first run.
+
 ## [0.1.1](https://github.com/DeontewattsV1/Ethos-Aegis-/compare/v0.1.0...v0.1.1) (2026-05-22)
 
 
@@ -36,25 +79,3 @@
 
 * **brand:** rename palette token 'Smoke Gray' to 'Smoke' for consistency ([7c32d00](https://github.com/DeontewattsV1/Ethos-Aegis-/commit/7c32d007226a11370808ab887ce772e715156d94))
 
-## Changelog
-
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-Releases are automated by [release-please](https://github.com/googleapis/release-please)
-based on [Conventional Commits](https://www.conventionalcommits.org/) in the
-default branch. **Don't edit this file by hand** — push conventional commits to
-`main` and release-please will open / update a release PR that rewrites this
-file with the curated changelog for the next release.
-
-<!-- release-please-managed-content-begin -->
-<!-- release-please will overwrite the content below on the first release PR.
-     Anything between the begin/end markers is bootstrap-only. -->
-
-The first release PR cut by release-please will replace this notice with the
-real `## [0.1.0]` section, populated from the Conventional Commits in the
-default branch up to that point.
-
-<!-- release-please-managed-content-end -->
