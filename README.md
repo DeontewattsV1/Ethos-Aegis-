@@ -1,3 +1,5 @@
+<p align="center"><img src="./assets/brand/aegis_header_v2.png" alt="Ethos Aegis — Sovereign AI Immune Architecture" width="100%" /></p>
+
 # Ethos Aegis
 
 **An immune system for AI: 14 leukocyte-inspired defense cells that detect prompt injection, purify hostile input, remember attacks, and issue a verdict before your model ever sees the payload.**
@@ -135,6 +137,8 @@ Cell consensus, model confidence, and vitality scores never authorize a tool cal
 | **SymbolicMaligna** | Taint | Corrupted lineage, homoglyphs, bad signatures |
 | **MetaMaligna** | Architectural blindspot | Quiet until isolated — the threat that only shows itself in the sandbox |
 
+<p align="center"><img src="./assets/brand/aegis-4d-video-board.svg" alt="4D defense board — cells hunt, engulf, and neutralize threats" width="100%" /></p>
+
 You can run each one on the [4D board](https://deontewattsv1.github.io/Ethos-Aegis-/board.html) and watch which scan catches it and which answer — block, quarantine, remediation, deletion — the body chooses. The board maps every task into a four-dimensional manifold (X node, Y task state, Z ethical weight, T tick); it's a visualization of the model, and it does not scan your machine.
 
 ---
@@ -176,7 +180,7 @@ And the hard rule, again, because it's the whole point: **the control plane can 
 
 AI-Hulud is a Shai-Hulud variant that uses stolen tokens to plant agent-config hooks in a victim's own repositories — SessionStart hooks, an always-on editor rule, a folder-open task — all pointing at a loader that steals secrets the moment a developer opens the folder. HuludWatch is the cell-system's answer: it recognizes the planted hooks, the oversized loader, and the pipeline-action injection as one organism, not three coincidences. A single hook alone reads SUSPECT; the full infection reads CONDEMNED; after immunization, the second encounter is recognized from memory. You can watch it work in the atlas's Agent mode. Cleanup order matters and HuludWatch respects it: check the tripwire before you revoke tokens.
 
-## The security toolkit
+## Integrated Security Systems — Video Walkthroughs
 
 Five independent, well-known tools feed one typed evidence contract. Ethos Aegis adds scope checks, provenance, bounded execution, and normalization that keeps raw secrets, packet bodies, and identifiers out of the report.
 
