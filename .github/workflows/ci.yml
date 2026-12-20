@@ -98,7 +98,7 @@ jobs:
           print(f"Windows path compatibility OK: {len(paths)} tracked paths checked.")
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 2 — PYTHON MATRIX (3.10, 3.11, 3.12, 3.15)
+  # JOB 2 — PYTHON MATRIX (every classifier from 3.10 to 3.15)
   # ───────────────────────────────────────────────────────────────────────────
   python:
     name: Python ${{ matrix.python-version }}
@@ -110,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.15"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -366,7 +366,7 @@ jobs:
             echo ""
             echo "| Job | Result |"
             echo "|-----|--------|"
-            echo "| Python 3.10 / 3.11 / 3.12 / 3.15 | ${{ needs.python.result }} |"
+            echo "| Python 3.10 / 3.11 / 3.12 / 3.13 / 3.14 / 3.15 | ${{ needs.python.result }} |"
             echo "| macOS Private Shield | ${{ needs.macos.result }} |"
             echo "| Windows Path Compatibility | ${{ needs.windows_paths.result }} |"
             echo "| Windows Private Shield | ${{ needs.windows.result }} |"

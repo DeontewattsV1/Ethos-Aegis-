@@ -65,8 +65,8 @@ never bypass.
 - Branch protection, secret scanning, and push protection are GitHub
   settings. The branch-protection API returns 403 with the current token, so
   they must be confirmed in Settings by a repository admin.
-- CI tests Python 3.10, 3.11, 3.12 and 3.15, matching the >= 3.10 floor
-  declared by `python/`. (3.13/3.14 are not in the matrix.)
+- CI tests every Python classifier declared by `python/pyproject.toml`:
+  3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
 - Coverage `fail_under = 80` in `python/pyproject.toml` (measured 81.92%
   on 2026-12-20): raise gradually as coverage grows, never by deleting tests.
 - `docs/aegis-brief/docutype.html` is a self-contained 11.8 MB page: fifteen

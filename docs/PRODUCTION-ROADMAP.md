@@ -3,7 +3,7 @@
 Production-ready = green CI you trust, reproducible releases, no surprise breakage.
 
 ## Phase 1 — Green CI
-- [x] CI gates on supported Python (matrix 3.10, 3.11, 3.12, 3.15)
+- [x] CI gates on supported Python (matrix 3.10-3.15)
 - [x] Ruff/mypy blocking (remove `|| true`)
 - [x] Fix Pipeline Report failure (aggregator now fails closed on any non-success gate; CI green)
 - [ ] Branch protection: required green checks, no bypass (blocked: the API returns 403 with the current token; an admin must set it in Settings)
@@ -11,7 +11,7 @@ Production-ready = green CI you trust, reproducible releases, no surprise breaka
 ## Phase 2 — Test integrity
 - [x] Coverage floor ratchet (fail_under = 80; measured 81.92% on 2026-12-20)
 - [ ] One test tree (today: test/, tests/, python/tests/)
-- [x] Matrix across claimed Python versions 3.10-3.12 (plus 3.15)
+- [x] Matrix across every claimed Python version 3.10-3.15
 
 ## Phase 3 — Supply chain
 - [x] HuludWatch as CI gate job in ci.yml (agent-config attack surface); branch-protection requirement still to confirm in Settings
