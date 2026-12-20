@@ -88,7 +88,7 @@ spec   = AgentSpecCrypto.verify_and_decrypt(pack, passphrase="strong-pass")
 
 ## Veracode coverage
 
-The [`celestial-veracode.yml`](../../.github/workflows/celestial-veracode.yml)
+The [`celestial-veracode.yml`](../../../.github/workflows/celestial-veracode.yml)
 workflow runs Pipeline Scan against `ethos_aegis.celestial` on every PR
 that touches the package, plus a weekly cron rescan. The job fails on
 Very High / High severity findings; the full JSON report is uploaded as
@@ -97,6 +97,6 @@ a workflow artifact for triage.
 ## Paid release pipeline
 
 Tag a release as `celestial-v<semver>` and
-[`celestial-release.yml`](../../.github/workflows/celestial-release.yml)
+[`celestial-release.yml`](../../../.github/workflows/celestial-release.yml)
 will build the wheel + sdist, attach them to a GitHub Release, and
 optionally publish to PyPI when `PYPI_API_TOKEN` is configured.
