@@ -46,6 +46,21 @@ never bypass.
 - Windows CI now runs the quickstart plus the vitality, homoglyph, and
   zero-width regression files, not only `tests/private_shield/`.
 
+## Dependency audit (2026-12-20)
+- **npm (docs scaffold, dev-only):** 7 advisories — 1 critical (`vite`
+  8.0.0–8.1.6, reached through `vitest`), 2 high (`brace-expansion`,
+  `minimatch` through `typedoc`), 1 moderate (`typedoc`), 3 low (`vitest`
+  family). `npm audit fix` proposes semver-major downgrades (`typedoc`
+  0.23.25, `@vitest/coverage-v8` 5.1.1), so it was not applied blindly.
+- **pip (dev-only):** `pip-audit -r python/requirements.txt` reports 40
+  advisories against `filelock` 3.32.7 (fixes through 4.3.0), pulled in by
+  `safety`. The runtime core is stdlib-only, so none of this ships.
+- **Go SDK:** `govulncheck` needs the Go toolchain, which is not installed in
+  this environment.
+- **GitHub Dependabot** reports 12 open alerts on the default branch. The
+  alerts API returns `Resource not accessible by integration` with the current
+  token, so the remaining manifests need an owner-side review.
+
 ## Known gaps / deliberate trade-offs
 - Branch protection, secret scanning, and push protection are GitHub
   settings. The branch-protection API returns 403 with the current token, so
