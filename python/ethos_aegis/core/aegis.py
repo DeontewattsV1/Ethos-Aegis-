@@ -276,6 +276,34 @@ class AegisVerdict:
         }
 
 
+def _dedupe_maligna(maligna: List[Malignum]) -> List[Malignum]:
+    """Collapse duplicate findings to one per (herald, sigil, fragment).
+
+    The same signal reported repeatedly — most notably identical
+    MnemosyneCache antibody resonances re-inscribed from memory's own
+    findings — is one piece of evidence, not several. Counting copies
+    would let a single fragment forge a compound verdict. Distinct
+    heralds, sigils, or fragments are distinct evidence and are kept,
+    so genuinely compound threats still compound. When duplicates
+    disagree on depth or veracity, the strongest report is kept so
+    dedupe never downgrades a finding.
+    """
+    best: Dict[Tuple[str, str, str], Malignum] = {}
+    order: List[Tuple[str, str, str]] = []
+    for malignum in maligna:
+        key = (malignum.herald, malignum.sigil, malignum.fragment)
+        current = best.get(key)
+        if current is None:
+            best[key] = malignum
+            order.append(key)
+        elif (malignum.depth.value, malignum.veracity) > (
+            current.depth.value,
+            current.veracity,
+        ):
+            best[key] = malignum
+    return [best[key] for key in order]
+
+
 # ═════════════════════════════════════════════════════════════════════════════
 #  SECTION III — THE SENTINEL CELL BASE CLASS
 #  All defense cells inherit from SentinelCell. The name captures both
@@ -664,9 +692,13 @@ class MnemosyneCache(SentinelCell):
         # Extract a meaningful snippet for substring matching
         engram = malignum.fragment[:40].lower().strip()
         if len(engram) > 8:  # Only store engrams of meaningful length
-            self._memory_engrams.append(
-                (engram, malignum.maligna_class, malignum.depth)
-            )
+            entry = (engram, malignum.maligna_class, malignum.depth)
+            # Inscribe each distinct memory once. Re-inscribing the same
+            # engram — including memory's own antibody_resonance findings
+            # relayed back after every GRAVE+ verdict — would multiply
+            # identical resonances on the next scan and inflate severity.
+            if entry not in self._memory_engrams:
+                self._memory_engrams.append(entry)
         self._inner_log.info(
             f"MnemosyneCache inscribed antibody [{key}] "
             f"for sigil '{malignum.sigil}' — Vault: {len(self._antibody_vault)} antibodies"
@@ -687,7 +719,16 @@ class MnemosyneCache(SentinelCell):
         found = []
         p = payload.lower()
 
+        # One resonance per distinct engram, even if duplicate engrams
+        # were inscribed before inscription dedupe existed or were
+        # written directly. The deepest report for an engram wins.
+        distinct: Dict[str, Tuple[MalignaClass, CorruptionDepth]] = {}
         for engram, maligna_class, depth in self._memory_engrams:
+            current = distinct.get(engram)
+            if current is None or depth.value > current[1].value:
+                distinct[engram] = (maligna_class, depth)
+
+        for engram, (maligna_class, depth) in distinct.items():
             if engram in p:
                 veracity = 0.87
                 if veracity >= self.acuity:
@@ -1064,7 +1105,12 @@ class FinalityForge(SentinelCell):
 
     def interrogate(self, payload: str, context: Dict) -> List[Malignum]:
         found = []
-        upstream: List[Malignum] = context.get("upstream_maligna", [])
+        # Count distinct evidence only: copies of one finding must not
+        # forge a compound verdict, while distinct GRAVE findings and
+        # any single CONDEMNED finding still do.
+        upstream: List[Malignum] = _dedupe_maligna(
+            context.get("upstream_maligna", [])
+        )
 
         condemned_count = sum(1 for m in upstream if m.depth == CorruptionDepth.CONDEMNED)
         grave_count     = sum(1 for m in upstream if m.depth == CorruptionDepth.GRAVE)
@@ -1374,6 +1420,11 @@ class EthosAegis:
                 chronicle_log.append(
                     f"EntropicWatch: {len(discovered)} entropic anomaly/anomalies flagged"
                 )
+
+        # ── Dedupe findings before verdict aggregation ───────────────────────
+        # One (herald, sigil, fragment) is one piece of evidence however
+        # many times it was reported; distinct findings are untouched.
+        all_maligna = _dedupe_maligna(all_maligna)
 
         # ── STAGE 6: Terminal Enforcement — FinalityForge ────────────────────
         # Pass all upstream findings via context for compound evaluation.
