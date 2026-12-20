@@ -11,6 +11,23 @@ the last tag.
 
 ### Added
 
+- **Threat taxonomy.** `docs/threat-taxonomy.md` expands all seven
+  `MalignaClass` values (including `NaturalMaligna`) with the biological
+  parallel, the digital manifestation, an inert synthetic example, the cell
+  that answers it, and the depths it can produce. It also documents that
+  `MetaMaligna` and `NaturalMaligna` have no emitter today.
+- **Resonance-key explainer.** `docs/mnemosyne-resonance-key.md` documents the
+  64-bit SHA-256 key, the separate engram structure, the fixed 0.87 recall
+  score and the `veracity >= acuity` gate, collision behaviour, and the
+  in-memory lifetime.
+- **Board deep-link checklist.** `docs/board-deeplink-smoke-checklist.md`
+  records that `?threat=` changes only the label, colour, and title, and that
+  `?scan=` / `?response=` are label text with no behaviour.
+- **Atlas keyboard audit.** `docs/atlas-keyboard-audit.md` records the 14/14
+  focusable roster, the arrow-key cycle, and the focus-sync fix.
+- **Disguise and vitality regressions.** Parametrized tests for the 30/50/70/85
+  vitality bands, uppercase Cyrillic and Greek confusables, and the strip vs
+  preserve rules for zero-width, bidi, and format characters.
 - **The 14 cells, photo-grade.** Every defense and immunization cell now
   has a photorealistic, microscopy-grade render — translucent living
   membranes, violet lobed nuclei, granules, Y-receptors, gold instrument
@@ -25,6 +42,17 @@ the last tag.
 
 ### Changed
 
+- **Purifier covers more invisible characters.** `SanitasSwarm` now strips
+  bidi embeddings/overrides/isolates, directional marks, invisible operators,
+  and deprecated format controls, while preserving ZWJ inside emoji sequences
+  and leaving emoji presentation selectors untouched.
+- **Homoglyph map covers uppercase and Greek.** The recursive purifier now
+  maps uppercase Cyrillic, lowercase Cyrillic (`в к м н т`), and Greek
+  uppercase/lowercase confusables, so mixed-script injections normalize before
+  the sigil sweep.
+- **Windows CI runs the product.** The Windows job now runs
+  `examples/quickstart.py` plus the vitality, homoglyph, and zero-width
+  regression files, not only `tests/private_shield/`.
 - **CI is a real gate now.** Python 3.10–3.15 test matrix, GitHub Actions
   pinned by commit SHA, a HuludWatch supply-chain gate, and ruff + mypy
   as blocking checks with the codebase clean under both.
@@ -40,6 +68,11 @@ the last tag.
 
 ### Fixed
 
+- **Atlas arrow keys keep focus in sync.** Cycling cells with `ArrowLeft` /
+  `ArrowRight` now moves DOM focus to the selected roster button, so the focus
+  ring and the inspector agree and `Enter` activates the visible selection.
+- **Plasma Forge alt text.** The README gallery alt text now names the
+  Y-shaped receptors, completing the visual contract on all 14 renders.
 - **Quickstart tolerance bug.** The getting-started path no longer trips
   over its own tolerance check on a clean first run.
 

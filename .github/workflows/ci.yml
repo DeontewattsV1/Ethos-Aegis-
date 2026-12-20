@@ -199,6 +199,11 @@ jobs:
       - name: Run Private Shield cross-platform tests
         shell: pwsh
         run: python -m pytest tests/private_shield/ --tb=short --junitxml=reports/private-shield-windows.xml -v
+      - name: Run quickstart and disguise regressions on Windows
+        shell: pwsh
+        run: |
+          python ../examples/quickstart.py
+          python -m pytest tests/test_vitality_boundaries.py tests/test_sanitas_homoglyphs.py tests/test_sanitas_zero_width.py -q
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

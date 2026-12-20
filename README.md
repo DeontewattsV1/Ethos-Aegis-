@@ -117,7 +117,7 @@ Eight defense cells run the pipeline. Six immunization cells are the learning la
 | | Cell | Source | Use |
 |---|---|---|---|
 | ![Dendritic Presenter synthetic simulation render: irregular translucent membrane with branching extensions, violet nucleus, granules, Y-shaped receptors, thin gold instrument ring](docs/visuals/cells/immunization/dendritic-presenter.webp) | **Dendritic Presenter** | Dendritic cell | Presents the captured antigen sigil to the system: *this is what the enemy looks like.* |
-| ![Plasma Forge Cell synthetic simulation render: irregular translucent membrane releasing Y-shaped antibody constructs, violet nucleus, granules, thin gold instrument ring](docs/visuals/cells/immunization/plasma-forge-cell.webp) | **Plasma Forge Cell** | Plasma cell | Antibody factory, streaming Y-constructs stamped with the 16-char resonance key. |
+| ![Plasma Forge Cell synthetic simulation render: irregular translucent membrane releasing Y-shaped antibody constructs, violet nucleus, granules, Y-shaped receptors, thin gold instrument ring](docs/visuals/cells/immunization/plasma-forge-cell.webp) | **Plasma Forge Cell** | Plasma cell | Antibody factory, streaming Y-constructs stamped with the 16-char resonance key. |
 | ![Memory B-Cell synthetic simulation render: irregular translucent membrane, off-center violet nucleus, granules, Y-shaped receptors, thin gold instrument ring](docs/visuals/cells/immunization/memory-b-cell.webp) | **Memory B-Cell** (Mnemosyne Engram) | Memory B-lymphocyte | Holds the engram crystal; the second encounter fires at 0.87 before the pipeline even warms up. |
 | ![Memory T-Cell synthetic simulation render: irregular translucent membrane, violet nucleus, granules, Y-shaped receptors, thin gold instrument ring](docs/visuals/cells/immunization/memory-t-cell.webp) | **Memory T-Cell** (Logos Engram) | Memory T-lymphocyte | Remembers deception *shapes*, not just signatures — the manifold arcs etched in light. |
 | ![Regulatory Attenuator synthetic simulation render: irregular translucent membrane, violet nucleus, granules, Y-shaped receptors, thin gold instrument ring](docs/visuals/cells/immunization/regulatory-attenuator.webp) | **Regulatory Attenuator** | Regulatory T-cell | Ends the cytokine storm and decays acuity to baseline. Prevents autoimmunity — a defense that can't stand down becomes the disease. |
@@ -161,9 +161,11 @@ Cell consensus, model confidence, and vitality scores never authorize a tool cal
 | **SymbolicMaligna** | Taint | Corrupted lineage, homoglyphs, bad signatures |
 | **MetaMaligna** | Architectural blindspot | Quiet until isolated — the threat that only shows itself in the sandbox |
 
+The full [threat taxonomy](docs/threat-taxonomy.md) expands each class with its biological parallel, a synthetic example payload, the cell that answers it, and the depths it can produce.
+
 <p align="center"><img src="./assets/brand/aegis-4d-video-board.svg" alt="4D defense board synthetic simulation — cells hunt, engulf, and neutralize threats" width="100%" /></p>
 
-You can run each one on the [4D board](https://deontewattsv1.github.io/Ethos-Aegis-/board.html) — [Moral](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=moral) · [Narcissis](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=narcissis) · [Parasitic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=parasitic) · [Systemic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=systemic) · [Symbolic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=symbolic) · [Meta](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=meta) — and watch which scan catches it and which answer — block, quarantine, remediation, deletion — the body chooses. The board is a visualization of the model, and it does not scan your machine.
+You can run each one on the [4D board](https://deontewattsv1.github.io/Ethos-Aegis-/board.html) — [Moral](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=moral) · [Narcissis](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=narcissis) · [Parasitic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=parasitic) · [Systemic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=systemic) · [Symbolic](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=symbolic) · [Meta](https://deontewattsv1.github.io/Ethos-Aegis-/board.html?threat=meta) — and watch which scan catches it and which answer — block, quarantine, remediation, deletion — the body chooses. The board is a visualization of the model, and it does not scan your machine. [Deep-link smoke checklist](docs/board-deeplink-smoke-checklist.md) — what `?threat=` changes (label, colour, title) and what it does not (no scan or response is preselected).
 
 ---
 
@@ -191,6 +193,8 @@ Health reads on a five-level scale — THRIVING (100%), HEALTHY (80%), DEPLETED 
 Exposure → antigen presentation → antibody inscription → memory → a second response that fires at 0.87 confidence before the full pipeline finishes warming up. The Dendritic Presenter shows the system the enemy's face, the Plasma Forge stamps antibodies with the resonance key, the two Memory cells hold the engram, and the Regulatory Attenuator makes sure the response ends when the threat does. Walk the whole sequence in the atlas's Immunization mode.
 
 This is the difference between a filter and an immune system: a filter is exactly as smart on day one thousand as on day one. This body remembers.
+
+How the 16-character resonance key is derived, what the 0.87 re-match confidence means, and what happens on a collision: [MnemosyneCache resonance key](docs/mnemosyne-resonance-key.md).
 
 ## Every cell is an agent
 

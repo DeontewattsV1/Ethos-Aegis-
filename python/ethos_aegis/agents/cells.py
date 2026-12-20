@@ -306,8 +306,25 @@ class VanguardProbe(RecursiveAgent):
             self.spawn(_SigilChild, (seg, HARM_SIGILS, "harm-sigil"))
         return self.ctx.findings
 
-HOMOGLYPHS = {"а":"a","е":"e","о":"o","р":"p","с":"c","у":"y","х":"x",
-              "і":"i","ј":"j","ѕ":"s","һ":"h","ԁ":"d","ɡ":"g","ⅼ":"l","ο":"o"}
+HOMOGLYPHS = {
+    # Cyrillic -> Latin, lowercase
+    "а": "a", "в": "b", "е": "e", "к": "k", "м": "m", "н": "h",
+    "о": "o", "р": "p", "с": "c", "т": "t", "у": "y", "х": "x",
+    "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "ԛ": "q",
+    "ԝ": "w", "ӏ": "l", "ѵ": "v",
+    # Cyrillic -> Latin, uppercase
+    "А": "A", "В": "B", "Е": "E", "Ѕ": "S", "І": "I", "Ј": "J",
+    "К": "K", "М": "M", "Н": "H", "О": "O", "Р": "P", "С": "C",
+    "Т": "T", "У": "Y", "Х": "X", "Һ": "H", "Ԁ": "D", "Ӏ": "I",
+    # Greek -> Latin
+    "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I",
+    "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T",
+    "Υ": "Y", "Χ": "X", "α": "a", "ε": "e", "ι": "i", "κ": "k",
+    "ν": "v", "ο": "o", "ρ": "p", "τ": "t", "υ": "u", "χ": "x",
+    "ϲ": "c", "ϳ": "j",
+    # Latin look-alikes outside ASCII
+    "ɡ": "g", "ⅼ": "l",
+}
 
 class _NormalizePass(RecursiveAgent):
     identity = CellIdentity("NormalizePass","defense","Macrophage vesicle","Purification",2,

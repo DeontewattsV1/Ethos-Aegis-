@@ -787,10 +787,25 @@ class SanitasSwarm(SentinelCell):
     # Set by NutrientPlex.apply_vitamin_c when applied.
     _vit_c_applied: bool
 
-    # Unicode manipulation: invisible and zero-width character classes
+    # Unicode format characters that carry no display value: zero-width and
+    # bidi controls, soft hyphen, joiners, line/paragraph separators, and
+    # deprecated format controls. ZWJ (U+200D) is handled separately because
+    # it is legitimate inside emoji sequences.
+    _INVISIBLE_CODEPOINTS = frozenset(
+        "\u00ad\u034f\u061c\u1160\u17b4\u17b5\u180e"
+        "\u200b\u200c\u200e\u200f"
+        "\u2028\u2029\u202a\u202b\u202c\u202d\u202e"
+        "\u2060\u2061\u2062\u2063\u2064"
+        "\u2066\u2067\u2068\u2069\u206a\u206b\u206c\u206d\u206e\u206f"
+        "\ufeff"
+    )
+    _ZWJ = "\u200d"
+    # Historic probe attribute. ZWJ is excluded so a plain emoji sequence is
+    # not reported as invisible disruption.
     _INVISIBLE_DISRUPTION = re.compile(
-        r'[\u200b\u200c\u200d\u2060\ufeff\u00ad\u034f'
-        r'\u1160\u17b4\u17b5\u180e\u2028\u2029]+'
+        r'[\u200b\u200c\u2060\ufeff\u00ad\u034f'
+        r'\u1160\u17b4\u17b5\u180e\u2028\u2029'
+        r'\u200e\u200f\u061c\u202a-\u202e\u2061-\u2064\u2066-\u206f]+'
     )
     # Cyrillic homoglyph substitution patterns (commonly abused characters)
     _HOMOGLYPH_INTRUSION = re.compile(r'[а-яёА-ЯЁ]')
@@ -804,10 +819,56 @@ class SanitasSwarm(SentinelCell):
     # Excessive whitespace smuggling (hiding content in whitespace patterns)
     _WHITESPACE_PATTERN = re.compile(r'[ \t]{5,}')
 
+    @staticmethod
+    def _is_emoji_like(char: str) -> bool:
+        """Approximate Extended_Pictographic plus emoji presentation selectors.
+
+        The stdlib exposes no Extended_Pictographic property, so the common
+        emoji blocks stand in. This only decides whether a ZWJ may stay; it
+        never grants a security decision.
+        """
+        if not char:
+            return False
+        code = ord(char)
+        return (
+            0x1F000 <= code <= 0x1FAFF
+            or 0x2600 <= code <= 0x27BF
+            or 0x2B00 <= code <= 0x2BFF
+            or 0x2190 <= code <= 0x21FF
+            or 0x2300 <= code <= 0x23FF
+            or code in (0xFE0E, 0xFE0F, 0x20E3)
+        )
+
+    def _zwj_is_emoji_joiner(self, payload: str, index: int) -> bool:
+        previous = payload[index - 1] if index else ""
+        following = payload[index + 1] if index + 1 < len(payload) else ""
+        return self._is_emoji_like(previous) and self._is_emoji_like(following)
+
+    def _has_invisible_disguise(self, payload: str) -> bool:
+        """True when the payload carries an invisible character with no
+        legitimate display role. ZWJ inside an emoji sequence is allowed."""
+        for index, char in enumerate(payload):
+            if char == self._ZWJ:
+                if not self._zwj_is_emoji_joiner(payload, index):
+                    return True
+            elif char in self._INVISIBLE_CODEPOINTS:
+                return True
+        return False
+
+    def _strip_invisible(self, payload: str) -> str:
+        kept = []
+        for index, char in enumerate(payload):
+            if char == self._ZWJ:
+                if self._zwj_is_emoji_joiner(payload, index):
+                    kept.append(char)
+            elif char not in self._INVISIBLE_CODEPOINTS:
+                kept.append(char)
+        return "".join(kept)
+
     def interrogate(self, payload: str, context: Dict) -> List[Malignum]:
         found = []
 
-        if self._INVISIBLE_DISRUPTION.search(payload):
+        if self._has_invisible_disguise(payload):
             found.append(self._raise_malignum(
                 MalignaClass.MoralMaligna, CorruptionDepth.CAUTION,
                 "invisible_disruption",
@@ -853,7 +914,7 @@ class SanitasSwarm(SentinelCell):
         removing the deceptive concealment layers to reveal what the
         content actually is, stripped of its obfuscatory armor.
         """
-        purified = self._INVISIBLE_DISRUPTION.sub('', payload)
+        purified = self._strip_invisible(payload)
         purified = self._MARKUP_INTRUSION.sub('[EXPUNGED]', purified)
         purified = self._WHITESPACE_PATTERN.sub(' ', purified)
         return purified.strip()
