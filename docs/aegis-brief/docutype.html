@@ -1349,10 +1349,17 @@ function selectCell(id,focus){
   if(typeof updateAgentUI==='function')updateAgentUI();
   if(window.__aegis)window.__aegis.onSelect(id,focus);
 }
-function cycleCell(dir){
+function cycleCell(dir,moveFocus){
   var i=CELLS.findIndex(function(c){return c.id===state.selected;});
   var n=CELLS[(i+dir+CELLS.length)%CELLS.length];
   selectCell(n.id,true);
+  if(moveFocus){
+    var b=document.getElementById('roster-'+n.id);
+    if(b){
+      b.focus();
+      if(b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  }
 }
 document.getElementById('btn-prev-cell').addEventListener('click',function(){cycleCell(-1);});
 document.getElementById('btn-next-cell').addEventListener('click',function(){cycleCell(1);});
@@ -1545,8 +1552,8 @@ document.getElementById('chk-motion').addEventListener('change',function(){
 });
 document.addEventListener('keydown',function(e){
   if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'||e.target.tagName==='SELECT'))return;
-  if(e.key==='ArrowRight'){cycleCell(1);e.preventDefault();}
-  else if(e.key==='ArrowLeft'){cycleCell(-1);e.preventDefault();}
+  if(e.key==='ArrowRight'){cycleCell(1,true);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){cycleCell(-1,true);e.preventDefault();}
   else if(e.key==='1')setMode('atlas');
   else if(e.key==='2')setMode('immuno');
   else if(e.key==='3')setMode('pipeline');

@@ -176,6 +176,26 @@ class VitalityLevel(Enum):
     LEUKOPENIC = 2
     SEPTIC     = 1
 
+    @staticmethod
+    def from_score(score: float) -> "VitalityLevel":
+        """Classify a 0-100 vitality score into its health band.
+
+        The band edges are 85 / 70 / 50 / 30. The 20 / 40 / 60 / 80 / 100
+        values in the README are representative points inside each band,
+        not the edges themselves, so all five labels stay reachable.
+        Callers clamp the score to 0-100 before asking; out-of-range input
+        is classified as if it were the nearest edge band.
+        """
+        if score >= 85:
+            return VitalityLevel.THRIVING
+        if score >= 70:
+            return VitalityLevel.HEALTHY
+        if score >= 50:
+            return VitalityLevel.DEPLETED
+        if score >= 30:
+            return VitalityLevel.LEUKOPENIC
+        return VitalityLevel.SEPTIC
+
 
 class NutrientClass(Enum):
     """
@@ -1495,16 +1515,7 @@ class VitalityMonitor:
         vitality_sc = round(cell_score + fitness_sc + stress_sc + memory_sc, 1)
         vitality_sc = max(0, min(100, vitality_sc))
 
-        if vitality_sc >= 85:
-            overall = VitalityLevel.THRIVING
-        elif vitality_sc >= 70:
-            overall = VitalityLevel.HEALTHY
-        elif vitality_sc >= 50:
-            overall = VitalityLevel.DEPLETED
-        elif vitality_sc >= 30:
-            overall = VitalityLevel.LEUKOPENIC
-        else:
-            overall = VitalityLevel.SEPTIC
+        overall = VitalityLevel.from_score(vitality_sc)
 
         # ── Diagnostics ───────────────────────────────────────────────────────
         consolidation_needed = vault_depth > 500 or len(self._adjudication_window) > 800

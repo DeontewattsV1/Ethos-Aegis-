@@ -98,7 +98,7 @@ jobs:
           print(f"Windows path compatibility OK: {len(paths)} tracked paths checked.")
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 2 — PYTHON MATRIX (3.10, 3.11, 3.12, 3.15)
+  # JOB 2 — PYTHON MATRIX (every classifier from 3.10 to 3.15)
   # ───────────────────────────────────────────────────────────────────────────
   python:
     name: Python ${{ matrix.python-version }}
@@ -110,7 +110,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.15"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -199,6 +199,11 @@ jobs:
       - name: Run Private Shield cross-platform tests
         shell: pwsh
         run: python -m pytest tests/private_shield/ --tb=short --junitxml=reports/private-shield-windows.xml -v
+      - name: Run quickstart and disguise regressions on Windows
+        shell: pwsh
+        run: |
+          python ../examples/quickstart.py
+          python -m pytest tests/test_vitality_boundaries.py tests/test_sanitas_homoglyphs.py tests/test_sanitas_zero_width.py -q
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -361,7 +366,7 @@ jobs:
             echo ""
             echo "| Job | Result |"
             echo "|-----|--------|"
-            echo "| Python 3.10 / 3.11 / 3.12 / 3.15 | ${{ needs.python.result }} |"
+            echo "| Python 3.10 / 3.11 / 3.12 / 3.13 / 3.14 / 3.15 | ${{ needs.python.result }} |"
             echo "| macOS Private Shield | ${{ needs.macos.result }} |"
             echo "| Windows Path Compatibility | ${{ needs.windows_paths.result }} |"
             echo "| Windows Private Shield | ${{ needs.windows.result }} |"

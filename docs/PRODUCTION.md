@@ -32,16 +32,54 @@ Required before merge: CI report job, CodeQL, security scan, and the
 placeholder-commit-message check. A red gate blocks merge; fix or rerun,
 never bypass.
 
+## Verified on 2026-12-20
+- Full Python suite green with coverage 81.92% (floor 80).
+- `examples/quickstart.py` runs and asserts the memory-recall path.
+- Board deep links: all six `?threat=` keys change the label, colour, and
+  title only. See [board-deeplink-smoke-checklist.md](board-deeplink-smoke-checklist.md).
+- Atlas keyboard audit: 14/14 roster buttons are focusable; Arrow keys cycle
+  cells and move DOM focus to the selected roster button; Arrow keys inside
+  the vitality slider and the prompt textarea are not hijacked.
+- README gallery: 14/14 renders carry the full alt-text contract (membrane,
+  violet nucleus, granules, receptors, gold instrument ring, synthetic
+  simulation).
+- Windows CI now runs the quickstart plus the vitality, homoglyph, and
+  zero-width regression files, not only `tests/private_shield/`.
+
+## Dependency audit (2026-12-20)
+- **npm (docs scaffold, dev-only):** 7 advisories — 1 critical (`vite`
+  8.0.0–8.1.6, reached through `vitest`), 2 high (`brace-expansion`,
+  `minimatch` through `typedoc`), 1 moderate (`typedoc`), 3 low (`vitest`
+  family). `npm audit fix` proposes semver-major downgrades (`typedoc`
+  0.23.25, `@vitest/coverage-v8` 5.1.1), so it was not applied blindly.
+- **pip (dev-only):** `pip-audit -r python/requirements.txt` reports 40
+  advisories against `filelock` 3.32.7 (fixes through 4.3.0), pulled in by
+  `safety`. The runtime core is stdlib-only, so none of this ships.
+- **Go SDK:** `govulncheck` needs the Go toolchain, which is not installed in
+  this environment.
+- **GitHub Dependabot** reports 12 open alerts on the default branch. The
+  alerts API returns `Resource not accessible by integration` with the current
+  token, so the remaining manifests need an owner-side review.
+
 ## Known gaps / deliberate trade-offs
-- CI tests Python 3.10, 3.11, 3.12 and 3.15, matching the >= 3.10 floor
-  declared by `python/`. (3.13/3.14 are not in the matrix.)
-- Coverage `fail_under = 80` in `python/pyproject.toml` (measured 81.68%
-  on 2026-12-19): raise gradually as coverage grows, never by deleting tests.
+- Branch protection, secret scanning, and push protection are GitHub
+  settings. The branch-protection API returns 403 with the current token, so
+  they must be confirmed in Settings by a repository admin.
+- CI tests every Python classifier declared by `python/pyproject.toml`:
+  3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
+- Coverage `fail_under = 80` in `python/pyproject.toml` (measured 81.92%
+  on 2026-12-20): raise gradually as coverage grows, never by deleting tests.
+- `docs/aegis-brief/docutype.html` is a self-contained 11.8 MB page: fifteen
+  WebP renders and the 3D library are inlined as base64. It works offline from
+  a single file, which is why it is inlined, but it is slow on first load and
+  exceeds GitHub's 10 MB web-preview limit. Extracting the images would cut
+  most of the weight and must be verified over both `http://` and `file://`
+  before landing.
 - Large brand media (~20 MB, incl. a 7.3 MB GIF and duplicated
   cells-navigation MP4/JPG under `assets/brand/` and `docs/aegis-brief/`)
   is committed directly. Migrate to Git LFS or release assets before the
   next media batch; both copies are referenced, so neither is deleted here.
-- 21 top-level workflows overlap in places (CI, celestial, docs, readme,
+- 22 top-level workflows overlap in places (CI, celestial, docs, readme,
   static, SDK and DevSecOps checks); the inert nested files under
   `.github/workflows/` have been removed. Consolidate triggers
   gradually; do not disable a gate to make CI pass.
