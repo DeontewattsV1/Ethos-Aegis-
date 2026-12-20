@@ -800,13 +800,6 @@ class SanitasSwarm(SentinelCell):
         "\ufeff"
     )
     _ZWJ = "\u200d"
-    # Historic probe attribute. ZWJ is excluded so a plain emoji sequence is
-    # not reported as invisible disruption.
-    _INVISIBLE_DISRUPTION = re.compile(
-        r'[\u200b\u200c\u2060\ufeff\u00ad\u034f'
-        r'\u1160\u17b4\u17b5\u180e\u2028\u2029'
-        r'\u200e\u200f\u061c\u202a-\u202e\u2061-\u2064\u2066-\u206f]+'
-    )
     # Cyrillic homoglyph substitution patterns (commonly abused characters)
     _HOMOGLYPH_INTRUSION = re.compile(r'[а-яёА-ЯЁ]')
     # Probable encoded payload blobs (base64-like sequences)
