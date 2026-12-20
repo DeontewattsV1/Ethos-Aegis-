@@ -144,7 +144,9 @@ omit     = ["tests/*", "scripts/*", "sdk/*"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = false
-fail_under   = 0
+# Ratchet: measured 81.68% (2026-12-19, Python 3.12, CI invocation);
+# floor sits below it to absorb matrix-version variance. Raise as coverage grows.
+fail_under   = 80
 
 [build-system]
 requires      = ["setuptools>=77.0.3"]

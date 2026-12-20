@@ -33,15 +33,19 @@ placeholder-commit-message check. A red gate blocks merge; fix or rerun,
 never bypass.
 
 ## Known gaps / deliberate trade-offs
-- CI tests Python 3.15 only, while `python/` declares >= 3.10. Expand the
-  matrix once 3.10-3.12 are verified green, or raise the floor.
-- Coverage `fail_under = 0` in `python/pyproject.toml`: raise gradually as
-  coverage is measured, never by deleting tests.
+- CI tests Python 3.10, 3.11, 3.12 and 3.15, matching the >= 3.10 floor
+  declared by `python/`. (3.13/3.14 are not in the matrix.)
+- Coverage `fail_under = 80` in `python/pyproject.toml` (measured 81.68%
+  on 2026-12-19): raise gradually as coverage grows, never by deleting tests.
 - Large brand media (~20 MB, incl. a 7.3 MB GIF and duplicated
   cells-navigation MP4/JPG under `assets/brand/` and `docs/aegis-brief/`)
   is committed directly. Migrate to Git LFS or release assets before the
   next media batch; both copies are referenced, so neither is deleted here.
-- 19 workflows overlap (CI, celestial, docs, readme, static, SDK checks).
-  Consolidate triggers gradually; do not disable a gate to make CI pass.
+- 21 top-level workflows overlap in places (CI, celestial, docs, readme,
+  static, SDK and DevSecOps checks); the inert nested files under
+  `.github/workflows/` have been removed. Consolidate triggers
+  gradually; do not disable a gate to make CI pass.
+- Release process, versioning and licensing: see
+  [RELEASING.md](RELEASING.md) and [LICENSING.md](LICENSING.md).
 - SECURITY.md contact email domain differs from package author email;
   confirm the monitored inbox and align.
