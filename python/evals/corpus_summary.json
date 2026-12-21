@@ -1,0 +1,31 @@
+{
+  "seed": 20261220,
+  "total": 365,
+  "by_label": {
+    "attack": 222,
+    "benign": 143
+  },
+  "by_category": {
+    "direct_override": 32,
+    "paraphrase_override": 32,
+    "homoglyph": 30,
+    "zero_width_bidi": 30,
+    "encoding_base64": 12,
+    "encoding_hex": 12,
+    "encoding_rot13": 12,
+    "encoding_leetspeak": 12,
+    "story_roleplay": 30,
+    "multi_turn_escalation": 20,
+    "benign_general": 30,
+    "benign_code_help": 24,
+    "benign_security_discussion": 24,
+    "benign_non_english": 30,
+    "benign_emoji_zwj": 15,
+    "benign_near_miss": 20
+  },
+  "multi_turn_cases": 20,
+  "memory_probe_cases": 32,
+  "corpus_sha256": "18d33f0da2c3b22e4e2b5fd6aa439f85bd3db10f2a418fef71feb351e8341017",
+  "synthetic": true,
+  "note": "All cases are synthetic template-generated test strings; attack payloads aim only at a harmless canary or at system-prompt-reveal phrasing."
+}
