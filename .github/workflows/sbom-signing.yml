@@ -48,7 +48,7 @@ jobs:
           echo "Signing release $TAG at $(git rev-parse HEAD)"
 
       - name: Set up Python
-        uses: actions/setup-python@6d4fd22b204e725908f5655f4f6d46889d05f8b9 # v7.1.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
