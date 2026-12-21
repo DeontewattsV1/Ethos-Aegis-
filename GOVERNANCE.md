@@ -43,3 +43,14 @@ Roles are earned through sustained, constructive participation, not granted on r
 - If the sole maintainer ever becomes unable to continue, the intent is to hand the project to an active contributor who is willing to take it on, and to record that handover in this document before access changes hands.
 
 Changes to this governance document follow the same process as any other change: propose them in a pull request, discuss them in the open, and merge them once the maintainer approves.
+
+## Escalated permissions review
+
+Collaborators are reviewed prior to granting escalated permissions
+to sensitive resources, including write or admin access to the
+repository, access to secrets, release publishing, and security
+advisory handling. The review considers the person's contribution
+history, identity verification, MFA enrollment, and the least
+privilege needed for the role. Grants, changes, and removals of
+escalated permissions are recorded, reviewed at least quarterly,
+and revoked promptly when no longer needed.
