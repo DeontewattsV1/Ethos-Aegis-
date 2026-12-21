@@ -494,7 +494,7 @@ mod pyo3_ext {
     /// Called from Python as: `import ethos_aegis_sdk; ethos_aegis_sdk.adjudicate("payload")`
     #[pyfunction]
     fn py_adjudicate(py: Python<'_>, payload: &str) -> PyResult<String> {
-        py.allow_threads(|| {
+        py.detach(|| {
             let client = AegisClient::default_client();
             client.adjudicate(payload, None)
                 .map(|v| serde_json::to_string(&v).unwrap_or_default())
