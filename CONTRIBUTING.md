@@ -88,3 +88,21 @@ This requirement applies going forward from its introduction. Commits already in
 ## Project governance
 
 Who maintains Ethos Aegis, how decisions are made, and how roles change are described in [GOVERNANCE.md](GOVERNANCE.md).
+
+## When and how tests run
+
+Tests run in CI on every pull request and every push to main
+(.github/workflows/ci.yml): the Python matrix (3.10-3.15), the
+TypeScript and Go suites, lint, and the coverage gate (80 percent
+minimum). Run them locally before pushing with the commands in the
+setup and test sections above (pytest for Python, npm test for
+TypeScript, go test ./... for Go). Required status checks must be
+green before merge.
+
+## Tests for major changes
+
+All major changes should add or update tests. A change is major if
+it alters behavior, an interface, a security control, or a verdict
+path. Such pull requests must include tests covering the new or
+changed behavior, including failure and edge cases for security
+controls, and must keep the coverage gate green.
