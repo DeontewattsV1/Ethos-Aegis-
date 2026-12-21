@@ -62,3 +62,29 @@ Notes that save time on Windows:
 `main` is protected by review and CI. Do not merge your own PR without the
 required checks green; do not rewrite protected history. See
 [docs/PRODUCTION.md](docs/PRODUCTION.md) for the release checklist.
+
+## Developer Certificate of Origin (DCO)
+
+Contributions to Ethos Aegis are accepted under the [Developer Certificate of Origin](https://developercertificate.org/) (DCO), version 1.1. By signing off on a commit, you certify that you wrote the contribution or otherwise have the right to submit it under the project's license, as described in the DCO text.
+
+Every commit in a pull request must carry a `Signed-off-by` line with your real name and an email address you can be reached at:
+
+```text
+Signed-off-by: Your Name <you@example.com>
+```
+
+The easiest way to add it is to commit with the `-s` flag:
+
+```bash
+git commit -s -m "Describe your change"
+```
+
+If you already made commits without a sign-off, you can add it to the most recent commit with `git commit --amend -s --no-edit`, or to a series of commits with `git rebase --signoff main`, then force-push your branch.
+
+A CI check verifies the sign-off on every non-merge commit in a pull request, so a pull request with unsigned commits will show a failing DCO check until they are signed. Merge commits are not checked, and commits authored by automation such as Dependabot (`dependabot[bot]`) and other GitHub bot accounts are exempt, since bots cannot certify origin on a person's behalf; the maintainer reviews those changes before merging them.
+
+This requirement applies going forward from its introduction. Commits already in the project's history before the DCO check was added are exempt and are not rewritten.
+
+## Project governance
+
+Who maintains Ethos Aegis, how decisions are made, and how roles change are described in [GOVERNANCE.md](GOVERNANCE.md).
