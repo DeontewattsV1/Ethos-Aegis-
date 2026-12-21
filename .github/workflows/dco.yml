@@ -1,0 +1,68 @@
+name: DCO check
+
+# Verifies that every non-merge commit in a pull request carries a
+# Developer Certificate of Origin sign-off (see CONTRIBUTING.md).
+# Commits authored by automation (Dependabot and other bot accounts)
+# are exempt, because a bot cannot certify origin on a person's
+# behalf; the maintainer reviews those changes before merging.
+# History that predates this check is exempt: only commits introduced
+# by the pull request itself are examined.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out pull request history
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify Signed-off-by on every non-merge commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -eu
+          missing=0
+          checked=0
+          for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            author_name=$(git log -1 --format='%an' "$commit")
+            author_email=$(git log -1 --format='%ae' "$commit")
+            case "$author_name" in
+              *'[bot]')
+                echo "Skipping bot-authored commit $commit ($author_name)"
+                continue
+                ;;
+            esac
+            case "$author_email" in
+              *'[bot]@'*)
+                echo "Skipping bot-authored commit $commit ($author_email)"
+                continue
+                ;;
+            esac
+            checked=$((checked + 1))
+            if git log -1 --format='%B' "$commit" | grep -qiE '^Signed-off-by: .+ <[^<>[:space:]]+@[^<>[:space:]]+>[[:space:]]*$'; then
+              echo "OK: $commit $(git log -1 --format='%s' "$commit")"
+            else
+              echo "::error::Commit $commit is missing a Signed-off-by line: $(git log -1 --format='%s' "$commit")"
+              missing=$((missing + 1))
+            fi
+          done
+          echo "Checked $checked non-merge, non-bot commit(s); $missing missing a sign-off."
+          if [ "$missing" -ne 0 ]; then
+            echo "Add a sign-off with 'git commit -s', or 'git rebase --signoff' for a series of commits, then force-push. See CONTRIBUTING.md."
+            exit 1
+          fi
