@@ -1,11 +1,23 @@
-# Direct development dependencies from the root and python project extras.
-pytest
+# Direct dependencies: root project, root dev extra, and python dev/test/crypto extras.
+pydantic>=2.0
+pydantic-settings>=2.0
+neo4j>=5.0
+networkx>=3.0
+pyyaml>=6.0
+structlog>=24.0
+rich>=13.0
+pytest>=7.0
 pytest-cov
+pytest-timeout
+pytest-xdist
+pytest-asyncio
 hypothesis
 mypy
 ruff==0.16.10
+bandit
+pip-audit
 build
 twine
-setuptools
+setuptools>=83.0.0
 wheel
 cryptography
