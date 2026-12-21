@@ -28,7 +28,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install local packages and verification tools
-        run: python -m pip install -e './python[test]' -e ./sdk/python 'ruff==0.16.10'
+        run: python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/dev.txt" -r "$GITHUB_WORKSPACE/requirements/ci.txt" && python -m pip install --no-deps --no-build-isolation -e ./python -e ./sdk/python
       - name: Check integration source
         run: >-
           python -m ruff check --config python/pyproject.toml
@@ -59,6 +59,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install local core
-        run: python -m pip install -e ./python
+        run: python -m pip install --no-deps --no-build-isolation -e ./python
       - name: Test SDK subprocess and guard boundaries
         run: node --test sdk/node/tests/*.test.js
