@@ -32,7 +32,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install test and wheel tooling
-        run: python -m pip install 'pytest>=8.0' 'build>=1.2'
+        run: python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
 
       - name: Test HTTP-only import while denying embedded-core imports
         run: python -m pytest sdk/python/tests/test_http_only_import.py -q
