@@ -18,10 +18,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
-      - name: Show current audit state
-        run: |
-          npm audit || true
-          npm ls vite vitest minimatch brace-expansion esbuild typedoc typescript || true
       - name: Update vulnerable dependency pins
         run: |
           python3 - <<'PY'
@@ -36,7 +32,6 @@ jobs:
           c = pathlib.Path('sdk/rust/Cargo.toml')
           t = c.read_text()
           t = re.sub(r'(pyo3\s*=\s*\{[^}]*version\s*=\s*")[^"]+(")', r'\g<1>0.29\g<2>', t)
-          t = re.sub(r'pyo3\s*=\s*"[^"]+"', 'pyo3 = "0.29"', t)
           c.write_text(t)
           lib = pathlib.Path('sdk/rust/src/lib.rs')
           s = lib.read_text()
@@ -51,7 +46,7 @@ jobs:
         run: |
           npm audit
           npm ls vite vitest minimatch brace-expansion esbuild typedoc typescript || true
-          cd sdk/rust && cargo update && cargo check --features python
+          cd sdk/rust && cargo update && cargo check --features pyo3 && cargo test --features pyo3
       - name: Commit refreshed lockfiles
         run: |
           git config user.name "Deonte Watts"
