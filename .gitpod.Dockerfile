@@ -1,1 +1,1 @@
-FROM gitpod/workspace-node-20@sha256:f41b04f0157f7968c42471a46d98169d405ec426569ab9afcc000888055d8905
+FROM gitpod/workspace-full@sha256:ee2f624ca47c33e50c6de33023c37f945ad1304efa869e9410adcf3b2319eb1b
