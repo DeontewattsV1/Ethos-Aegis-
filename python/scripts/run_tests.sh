@@ -32,7 +32,7 @@ for arg in "$@"; do
             echo "  Mode: FAST (fail on first error)"
             ;;
         --coverage)
-            pip install pytest-cov --break-system-packages -q
+            pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
             PYTEST_ARGS="$PYTEST_ARGS --cov=ethos_aegis --cov-report=term-missing"
             echo "  Mode: COVERAGE"
             ;;
