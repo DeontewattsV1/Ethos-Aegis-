@@ -12,7 +12,7 @@ pytest-xdist
 pytest-asyncio
 hypothesis
 mypy
-ruff==0.16.10
+ruff==0.17.8
 bandit
 pip-audit
 build
