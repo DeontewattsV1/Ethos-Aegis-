@@ -18,4 +18,4 @@ PYTHONPATH=python python fuzz/fuzz_purifier.py -max_total_time=60 fuzz/corpus
 
 CI runs the target through ClusterFuzzLite (`.clusterfuzzlite/`,
 `.github/workflows/cifuzz.yml`): 120 seconds on pull requests touching
-the purifier or harness, and a longer scheduled batch run weekly.
+the purifier or harness, and a scheduled batch run weekly.
