@@ -40,10 +40,14 @@ jobs:
       - name: Validate the release tag
         run: |
           set -eu
-          case "$TAG" in
-            v[0-9]*.[0-9]*.[0-9]*) ;;
-            *) echo "::error::Refusing to sign unexpected tag: $TAG"; exit 1 ;;
-          esac
+          if ! printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Refusing to sign unexpected tag: $TAG"
+            exit 1
+          fi
+          if [ "$TAG" = "v1.0.0" ]; then
+            echo "::error::v1.0.0 predates signed releases and must not be modified."
+            exit 1
+          fi
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
           head_commit=$(git rev-parse HEAD)
           tag_commit=$(git rev-list -n 1 "refs/tags/$TAG")
