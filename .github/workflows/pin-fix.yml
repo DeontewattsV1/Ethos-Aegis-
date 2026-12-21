@@ -17,11 +17,11 @@ jobs:
       - name: Regenerate universal hash-pinned requirements
         run: |
           python -m pip install uv
-          sed -i 's/^ruff==.*/ruff/' requirements/ci.in
           grep -q '^setuptools' requirements/ci.in || echo setuptools >> requirements/ci.in
           grep -q '^wheel' requirements/ci.in || echo wheel >> requirements/ci.in
-          uv pip compile requirements/ci.in --universal --python-version 3.10 --generate-hashes --output-file requirements/ci.txt
-          uv pip compile pyproject.toml --extra dev --extra celestial --universal --python-version 3.10 --generate-hashes --output-file requirements/dev.txt
+          printf '%s\n' '# Direct development dependencies from the root and python project extras.' 'pytest' 'pytest-cov' 'hypothesis' 'mypy' 'ruff==0.16.10' 'build' 'twine' 'setuptools' 'wheel' 'cryptography' > requirements/dev.in
+          uv pip compile requirements/ci.in --universal --python-version 3.10 --generate-hashes --output-file requirements/ci.txt > /tmp/ci-compile.log 2>&1 || { tail -50 /tmp/ci-compile.log; exit 1; }
+          uv pip compile requirements/dev.in --universal --python-version 3.10 --generate-hashes --output-file requirements/dev.txt > /tmp/dev-compile.log 2>&1 || { tail -50 /tmp/dev-compile.log; exit 1; }
           grep -E '^(ruff|setuptools|coverage)==' requirements/ci.txt requirements/dev.txt
       - name: Verify installs across versions
         run: |
@@ -35,5 +35,5 @@ jobs:
           git config user.name "Deonte Watts"
           git config user.email "284501602+DeontewattsV1@users.noreply.github.com"
           git add requirements
-          git commit -s -m "ci(deps): regenerate universal hash-pinned requirements" -m "Universal resolution with environment markers so one hash-pinned file installs on Python 3.10 through 3.15, setuptools and wheel included for no-build-isolation editable installs, and ruff aligned between ci and dev requirement files."
+          git commit -s -m "ci(deps): regenerate universal hash-pinned requirements" -m "Universal resolution covers the supported Python matrix and includes build backends for no-build-isolation editable installs."
           git push origin HEAD:security/pin-dependencies
