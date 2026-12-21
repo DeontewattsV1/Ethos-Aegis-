@@ -2326,6 +2326,15 @@ class SanitasSwarm(SentinelCell):
         return found
 
     def purify(self, payload: str) -> str:
+        current = payload
+        for _ in range(8):
+            nxt = self._purify_once(current)
+            if nxt == current:
+                return nxt
+            current = nxt
+        return current
+
+    def _purify_once(self, payload: str) -> str:
         """
         The phagocytosis step — engulf and digest detected impurities,
         returning a cleaner version of the payload for downstream processing.
