@@ -50,8 +50,8 @@ jobs:
       - name: Install dev + celestial extras
         working-directory: python
         run: |
-          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
-          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/dev.txt" && python -m pip install --no-deps --no-build-isolation -e .
+          python -m pip install --require-hashes -r "${{ github.workspace }}/requirements/ci.txt"
+          python -m pip install --require-hashes -r "${{ github.workspace }}/requirements/dev.txt" && python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Ruff (celestial only)
         working-directory: python
@@ -81,7 +81,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install build tools
-        run: python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
+        run: python -m pip install --require-hashes -r "${{ github.workspace }}/requirements/ci.txt"
 
       - name: Build distributions
         working-directory: python
