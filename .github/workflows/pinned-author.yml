@@ -19,76 +19,43 @@ jobs:
         run: |
           python3 -m pip install --user pip-tools
           mkdir -p requirements
-          printf '%s\n' 'ruff==0.16.10' 'mypy' 'pytest' 'build' 'twine' 'cyclonedx-bom==9.0.2' 'setuptools' 'wheel' > requirements/ci.in
+          printf '%s\n' 'ruff==0.16.10' 'mypy' 'pytest' 'pytest-cov' 'hypothesis' 'bandit' 'pip-audit' 'build' 'twine' 'cyclonedx-bom==9.0.2' 'setuptools' 'wheel' > requirements/ci.in
           ~/.local/bin/pip-compile --generate-hashes --output-file requirements/ci.txt requirements/ci.in
-          ~/.local/bin/pip-compile --generate-hashes --extra dev --extra celestial --output-file requirements/dev.txt pyproject.toml || true
-          head -50 requirements/ci.txt; echo ---; head -50 requirements/dev.txt || true
+          ~/.local/bin/pip-compile --generate-hashes --extra dev --extra celestial --output-file requirements/dev.txt pyproject.toml
+          grep -c -- '--hash' requirements/ci.txt requirements/dev.txt
           python3 - <<'PY'
-          import json, pathlib, re, subprocess
+          import pathlib, re, subprocess
           def digest(image):
               out = subprocess.check_output(['docker','buildx','imagetools','inspect',image,'--format','{{.Manifest.Digest}}'], text=True).strip()
               print(image, out)
               return out
-          # .gitpod.Dockerfile: pin :latest by digest
-          p = pathlib.Path('.gitpod.Dockerfile')
-          if p.exists():
-              t = p.read_text()
-              m = re.search(r'FROM\s+(\S+)', t)
-              if m and '@sha256:' not in m.group(1):
-                  img = m.group(1)
-                  base = img.split(':')[0]
-                  t = t.replace(m.group(0), f'FROM {base}@{digest(img)}', 1)
-                  p.write_text(t)
-          # deploy/Dockerfile.hardened: replace placeholder or missing digest with live digest
-          for name in ['deploy/Dockerfile.hardened', 'Dockerfile']:
+          for name in ['.gitpod.Dockerfile', 'deploy/Dockerfile.hardened', 'Dockerfile']:
               p = pathlib.Path(name)
               if not p.exists():
                   continue
               t = p.read_text()
-              for m in re.finditer(r'FROM\s+(\S+)', t):
+              for m in list(re.finditer(r'FROM\s+(\S+)', t)):
                   ref = m.group(1)
                   if ref == 'scratch' or '$' in ref:
                       continue
                   img, _, dig = ref.partition('@')
-                  if dig and not set(dig.replace('sha256:','')) <= {'0'}:
+                  if re.fullmatch(r'sha256:[0-9a-f]{64}', dig or ''):
                       print(name, 'already pinned', ref); continue
                   live = digest(img if ':' in img.split('/')[-1] else img + ':latest')
                   t = t.replace(m.group(0), f'FROM {img}@{live}', 1)
               p.write_text(t)
-              print(name); print(p.read_text()[:400])
-          # docker-compose images
-          p = pathlib.Path('docker-compose.yml')
-          if p.exists():
-              print(p.read_text())
-          # npm lockfile integrity completeness
-          lock = json.loads(pathlib.Path('package-lock.json').read_text())
-          missing = [k for k, v in lock.get('packages', {}).items() if k and not v.get('integrity') and not v.get('link')]
-          print('npm packages without integrity:', missing)
-          # Dependabot: add cargo, gomod and docker directories if absent
-          p = pathlib.Path('.github/dependabot.yml')
-          t = p.read_text()
-          additions = ''
-          for eco, directory in [('cargo','/sdk/rust'), ('gomod','/sdk/go'), ('docker','/deploy'), ('docker','/.clusterfuzzlite')]:
-              if f'package-ecosystem: "{eco}"\n    directory: "{directory}"' not in t and f"package-ecosystem: '{eco}'" not in t:
-                  additions += f'  - package-ecosystem: "{eco}"\n    directory: "{directory}"\n    schedule:\n      interval: "weekly"\n'
-          if additions:
-              p.write_text(t.rstrip() + '\n' + additions)
-          print(p.read_text())
+              print(name, p.read_text()[:300])
           PY
-          cd sdk/go && go mod tidy && cat go.mod && ls -la
-      - name: Report remaining unpinned dependencies
+          grep -rn "^FROM" Dockerfile deploy/Dockerfile.hardened .gitpod.Dockerfile
+      - name: Verify hash-pinned installs
         run: |
-          grep -rn "pip install" .github/workflows || true
-          grep -rn "go install" .github/workflows || true
-          grep -rn "FROM" Dockerfile deploy/Dockerfile.hardened .gitpod.Dockerfile || true
-          go install github.com/ossf/scorecard/v5@latest || true
-          ~/go/bin/scorecard --local . --checks Pinned-Dependencies --format json > /tmp/scorecard.json || true
-          python3 -c "import json; d=json.load(open('/tmp/scorecard.json')); print(json.dumps(d.get('checks',[]), indent=1))" || cat /tmp/scorecard.json || true
+          python3 -m pip install --require-hashes -r requirements/ci.txt
+          ruff --version; mypy --version; bandit --version; pip-audit --version
       - name: Commit pinned dependencies
         run: |
           git config user.name "Deonte Watts"
           git config user.email "284501602+DeontewattsV1@users.noreply.github.com"
-          git add requirements .gitpod.Dockerfile deploy/Dockerfile.hardened Dockerfile .github/dependabot.yml sdk/go/go.mod sdk/go/go.sum 2>/dev/null || git add requirements .gitpod.Dockerfile deploy/Dockerfile.hardened Dockerfile .github/dependabot.yml sdk/go/go.mod
+          git add requirements .gitpod.Dockerfile deploy/Dockerfile.hardened Dockerfile .github/dependabot.yml sdk/go/go.mod
           git diff --cached --stat
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -s -m "build(deps): hash-pin CI requirements and digest-pin base images"
