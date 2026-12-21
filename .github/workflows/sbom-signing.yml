@@ -68,7 +68,7 @@ jobs:
 
       - name: CycloneDX SBOM (Python environment)
         run: |
-          pip install 'cyclonedx-bom==9.0.2'
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
           cyclonedx-py environment --output-format JSON --output-file sbom-python.cdx.json "$(which python)"
 
       - name: CycloneDX SBOM (source tree, Syft)
