@@ -50,6 +50,7 @@ def TestOneInput(data):
     assert isinstance(purified, str)
     leaked = [ch for ch in purified if ch in _DANGEROUS or _is_tag_char(ch)]
     assert not leaked, f"dangerous characters survived purification: {leaked!r}"
+    _assert_joiners_legitimate(purified)
     assert _SWARM.purify(purified) == purified, "purify is not idempotent"
     verdict = EthosAegis().adjudicate(text[:1024])
     assert verdict is not None
