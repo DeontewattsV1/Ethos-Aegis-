@@ -14,7 +14,6 @@ Older releases published before this pipeline existed, including `v1.0.0`, are n
 | `release-manifest.json` | Tag, commit, generation time, and SHA-256 of the archive and SBOMs |
 | `SHA256SUMS.txt` | SHA-256 checksums for the archive, SBOMs, and manifest |
 | `<asset>.sigstore.json` | Cosign bundle (signature, certificate, transparency-log entry) for each asset above |
-| `<asset>.sig` / `<asset>.pem` | Detached cosign signature and signing certificate for each asset above |
 
 ## Verify a download
 
