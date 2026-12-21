@@ -49,3 +49,7 @@ Out of scope:
 3. **Append-only audit ledger** — SHA-256 hash chain detects tampering
 4. **Non-root Docker** — runtime image runs as uid 1001 (aegis)
 5. **Secrets never in code** — use `SecureVault` for API keys
+
+## Published advisories and vulnerability data
+
+Known vulnerabilities in released versions, and the current dated statement on them, are published in [docs/security/ADVISORIES.md](docs/security/ADVISORIES.md). As of 2026-12-20, there are no known published vulnerabilities in any released version of Ethos Aegis. When an advisory is needed, it will be published through [GitHub Security Advisories](https://github.com/DeontewattsV1/Ethos-Aegis-/security/advisories) with explicit affected-version ranges, and linked from that page and from the fixing release's notes.
