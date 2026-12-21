@@ -1,0 +1,56 @@
+name: Pin Refresh
+on:
+  push:
+    branches: [security/refresh-pinned-requirements]
+    paths: ['.github/workflows/pin-refresh.yml']
+permissions:
+  contents: write
+jobs:
+  regen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Raise vulnerable transitive floors
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          for name in ('requirements/ci.in', 'requirements/dev.in'):
+              p = Path(name)
+              lines = [l for l in p.read_text().splitlines() if not l.startswith(('pytest>=', 'pytest==', 'filelock')) and l.strip() != 'pytest']
+              lines += ['pytest>=9.0.3', 'filelock>=4.2.1']
+              p.write_text(chr(10).join(lines) + chr(10))
+          run_tests = Path('python/scripts/run_tests.sh')
+          text = run_tests.read_text()
+          text = text.replace('pip install pytest --break-system-packages -q', 'pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q')
+          run_tests.write_text(text)
+          build = Path('.clusterfuzzlite/build.sh')
+          text = build.read_text()
+          text = text.replace('pip3 install --no-cache-dir ./python', 'pip3 install --no-cache-dir --no-deps --no-build-isolation ./python')
+          build.write_text(text)
+          PY
+          grep -rn 'pip install' --include='*.sh' . | grep -v require-hashes | grep -v no-deps || true
+      - name: Regenerate universal hash-pinned requirements
+        run: |
+          uv pip compile requirements/ci.in --universal --python-version 3.10 --generate-hashes --upgrade --output-file requirements/ci.txt > /tmp/ci.log 2>&1 || { tail -50 /tmp/ci.log; exit 1; }
+          uv pip compile requirements/dev.in --universal --python-version 3.10 --generate-hashes --upgrade --output-file requirements/dev.txt > /tmp/dev.log 2>&1 || { tail -50 /tmp/dev.log; exit 1; }
+          grep -E '^(pytest|filelock)==' requirements/ci.txt requirements/dev.txt
+      - name: Verify installs and audit
+        run: |
+          for v in 3.10 3.12 3.15; do
+            uv venv --python $v /tmp/venv-$v
+            uv pip install --python /tmp/venv-$v/bin/python --require-hashes -r requirements/ci.txt -r requirements/dev.txt
+            uv pip install --python /tmp/venv-$v/bin/python --no-deps --no-build-isolation -e ./python
+          done
+          /tmp/venv-3.12/bin/pip-audit -r requirements/ci.txt -r requirements/dev.txt
+      - name: Commit refreshed requirements
+        run: |
+          git config user.name "Deonte Watts"
+          git config user.email "284501602+DeontewattsV1@users.noreply.github.com"
+          git add requirements python/scripts/run_tests.sh .clusterfuzzlite/build.sh
+          git commit -s -m "fix(deps): raise pytest and filelock floors in pinned requirements" -m "Universal resolution had selected pytest below 9.0.3 and filelock in the affected range for some Python versions."
+          git push origin HEAD:security/refresh-pinned-requirements
