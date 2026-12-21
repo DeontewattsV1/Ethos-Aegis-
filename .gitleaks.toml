@@ -1,0 +1,14 @@
+# Synthetic benchmark corpora contain encoded prompt-injection test strings
+# (base64/hex/etc. of harmless canary instructions) that resemble secrets.
+# Allowlist only those corpus data files; all other paths scan normally.
+title = "Ethos Aegis gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic eval corpora (encoded canary test strings, no real secrets)"
+paths = [
+  '''python/evals/.*_corpus\.jsonl''',
+  '''python/evals/corpus\.jsonl''',
+]
