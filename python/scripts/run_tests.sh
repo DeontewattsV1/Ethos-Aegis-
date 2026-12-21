@@ -19,7 +19,7 @@ echo "════════════════════════�
 # Ensure pytest is available
 if ! python -m pytest --version &>/dev/null; then
     echo "▸ pytest not found — installing..."
-    pip install pytest --break-system-packages -q
+    pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
 fi
 
 PYTEST_ARGS="-v --tb=short"
