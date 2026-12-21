@@ -53,8 +53,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/dev.txt" && python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Run 4D visual unit tests
         run: |
@@ -88,8 +88,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/dev.txt" && python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Run 4D test harness (full render)
         run: |
@@ -129,8 +129,8 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/ci.txt"
+          python -m pip install --require-hashes -r "$GITHUB_WORKSPACE/requirements/dev.txt" && python -m pip install --no-deps --no-build-isolation -e .
 
       - name: Validate spacetime metrics scientifically
         run: |
