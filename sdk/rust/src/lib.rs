@@ -503,7 +503,7 @@ mod pyo3_ext {
     }
 
     #[pymodule]
-    fn ethos_aegis_sdk(_py: Python<'_>, m: &PyModule) -> PyResult<()> {
+    fn ethos_aegis_sdk(m: &Bound<'_, PyModule>) -> PyResult<()> {
         m.add_function(wrap_pyfunction!(py_adjudicate, m)?)?;
         Ok(())
     }
