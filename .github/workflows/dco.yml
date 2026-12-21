@@ -2,11 +2,13 @@ name: DCO check
 
 # Verifies that every non-merge commit in a pull request carries a
 # Developer Certificate of Origin sign-off (see CONTRIBUTING.md).
-# Commits authored by automation (Dependabot and other bot accounts)
-# are exempt, because a bot cannot certify origin on a person's
-# behalf; the maintainer reviews those changes before merging.
-# History that predates this check is exempt: only commits introduced
-# by the pull request itself are examined.
+# Commits from known automation accounts (Dependabot, GitHub Actions,
+# Renovate) are exempt, matched by their exact noreply email address
+# so the exemption cannot be claimed with a lookalike display name;
+# a bot cannot certify origin on a person's behalf, and the
+# maintainer reviews those changes before merging. History that
+# predates this check is exempt: only commits introduced by the pull
+# request itself are examined.
 
 on:
   pull_request:
@@ -39,17 +41,15 @@ jobs:
           missing=0
           checked=0
           for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
-            author_name=$(git log -1 --format='%an' "$commit")
             author_email=$(git log -1 --format='%ae' "$commit")
-            case "$author_name" in
-              *'[bot]')
-                echo "Skipping bot-authored commit $commit ($author_name)"
-                continue
-                ;;
-            esac
             case "$author_email" in
-              *'[bot]@'*)
-                echo "Skipping bot-authored commit $commit ($author_email)"
+              'dependabot[bot]@users.noreply.github.com' | \
+              *'+dependabot[bot]@users.noreply.github.com' | \
+              'github-actions[bot]@users.noreply.github.com' | \
+              *'+github-actions[bot]@users.noreply.github.com' | \
+              'renovate[bot]@users.noreply.github.com' | \
+              *'+renovate[bot]@users.noreply.github.com')
+                echo "Skipping known bot-authored commit $commit ($author_email)"
                 continue
                 ;;
             esac
