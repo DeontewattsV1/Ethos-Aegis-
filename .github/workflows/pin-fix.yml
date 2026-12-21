@@ -41,8 +41,10 @@ jobs:
                  '    assert "requirements/ci.txt" in scan\n'
                  '    ci_in = (ROOT / "requirements" / "ci.in").read_text(encoding="utf-8")\n'
                  '    assert "setuptools>=83.0.0" in ci_in\n')
-          assert old in text, 'contract assertion not found'
-          test.write_text(text.replace(old, new))
+          import re
+          text, count = re.subn(r'(?m)^.*setuptools>=83\.0\.0.*in scan.*$', new.rstrip(chr(10)), text)
+          assert count == 1, count
+          test.write_text(text)
           PY
       - name: Regenerate universal hash-pinned requirements
         run: |
