@@ -1,0 +1,8 @@
+ruff==0.16.10
+mypy
+pytest
+build
+twine
+cyclonedx-bom==9.0.2
+setuptools
+wheel
