@@ -58,5 +58,5 @@ jobs:
       - name: govulncheck (sdk/go, stdlib only)
         working-directory: sdk/go
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
           "$(go env GOPATH)/bin/govulncheck" ./...
