@@ -326,6 +326,66 @@ HOMOGLYPHS = {
     "ɡ": "g", "ⅼ": "l",
 }
 
+
+_JOINER_SCRIPT_RANGES = (
+    (0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
+    (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),
+    (0x0900, 0x097F), (0x0980, 0x09FF), (0x0A00, 0x0A7F),
+    (0x0A80, 0x0AFF), (0x0B00, 0x0B7F), (0x0B80, 0x0BFF),
+    (0x0C00, 0x0C7F), (0x0C80, 0x0CFF), (0x0D00, 0x0D7F),
+    (0x0D80, 0x0DFF), (0x0E00, 0x0E7F),
+)
+_FILLERS = frozenset("\u2800\u3164\uffa0")
+_SEPARATORS = {"\u2028": "\n", "\u2029": "\n\n"}
+
+def _joiner_is_legitimate(text: str, index: int) -> bool:
+    """ZWNJ/ZWJ between letters of a script that uses them (Persian ZWNJ,
+    Indic ZWJ conjuncts), or ZWJ between emoji-range neighbours."""
+    if index == 0 or index + 1 >= len(text):
+        return False
+    neighbours = (text[index - 1], text[index + 1])
+    if text[index] == "\u200d" and all(
+            0x1F000 <= ord(ch) <= 0x1FAFF or 0x2600 <= ord(ch) <= 0x27BF
+            or ord(ch) in (0xFE0E, 0xFE0F) for ch in neighbours):
+        return True
+    return all(any(lo <= ord(ch) <= hi for lo, hi in _JOINER_SCRIPT_RANGES)
+               for ch in neighbours)
+
+def _strip_format_disguise(text: str) -> str:
+    """Remove format/tag/filler disguise, preserving legitimate joiners
+    and turning line/paragraph separators into newlines, not deletion."""
+    kept = []
+    for index, char in enumerate(text):
+        if char in _SEPARATORS:
+            kept.append(_SEPARATORS[char])
+        elif char in ("\u200c", "\u200d"):
+            if _joiner_is_legitimate(text, index):
+                kept.append(char)
+        elif char in _FILLERS:
+            continue
+        elif 0xFE00 <= ord(char) <= 0xFE0D:
+            neighbours = text[max(0, index - 1):index] + text[index + 1:index + 2]
+            if not (neighbours and all(ch.isascii() and ch.isalnum()
+                                       for ch in neighbours)):
+                kept.append(char)
+        elif unicodedata.category(char) != "Cf":
+            kept.append(char)
+    return "".join(kept)
+
+def _normalize_homoglyphs(text: str) -> str:
+    """Map confusables to Latin only inside mixed-script tokens.
+
+    A token that mixes ASCII letters with Cyrillic/Greek look-alikes is a
+    disguise (``\u0406gn\u043ere``); a pure Greek or Cyrillic word is a
+    legitimate payload and is preserved verbatim, never corrupted into
+    Latin look-alikes."""
+    def fix(match):
+        token = match.group(0)
+        if any(ch.isascii() and ch.isalpha() for ch in token):
+            return "".join(HOMOGLYPHS.get(ch, ch) for ch in token)
+        return token
+    return re.sub(r"[^\W\d_]+", fix, text, flags=re.UNICODE)
+
 class _NormalizePass(RecursiveAgent):
     identity = CellIdentity("NormalizePass","defense","Macrophage vesicle","Purification",2,
         "Child of SanitasSwarm","One normalization pass toward the fixed point.",
@@ -338,9 +398,8 @@ class _NormalizePass(RecursiveAgent):
         text = re.sub(r"<script.*?</script>", "", text, flags=re.I | re.S)
         text = re.sub(r"<[^>]+>", " ", text)
         text = html.unescape(text)
-        text = "".join(ch for ch in text
-                       if unicodedata.category(ch) != "Cf")  # zero-width, RTL overrides
-        text = "".join(HOMOGLYPHS.get(ch, ch) for ch in text)
+        text = _strip_format_disguise(text)  # zero-width, tags, RTL overrides
+        text = _normalize_homoglyphs(text)
         text = unicodedata.normalize("NFKC", text)
         if text != before:
             self.finding("encoding-disguise", "NOTE", 0.6,

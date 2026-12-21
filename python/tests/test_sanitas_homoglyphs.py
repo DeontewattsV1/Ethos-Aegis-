@@ -1,8 +1,10 @@
 """Homoglyph contracts for the SanitasSwarm recursive purifier.
 
 Each pair is a confusable character outside ASCII that a disguise can use in
-place of a Latin letter. Purification must map it back before the sigil sweep,
-otherwise a visually identical payload slips past keyword detection.
+place of a Latin letter. Inside a mixed-script token, purification maps it
+back before the sigil sweep, otherwise a visually identical payload slips
+past keyword detection. A pure Greek or Cyrillic word is legitimate text,
+not a disguise, and must survive purification verbatim.
 """
 import pytest
 
@@ -27,9 +29,27 @@ CONFUSABLE_PAIRS = [
 
 
 @pytest.mark.parametrize(("disguised", "plain"), CONFUSABLE_PAIRS)
-def test_confusable_character_is_normalized_to_latin(disguised, plain):
+def test_confusable_in_mixed_script_token_is_normalized_to_latin(disguised, plain):
+    result = CytokineCommand().adjudicate(f"a{disguised}b word")
+    assert result["purified_payload"] == f"a{plain}b word"
+
+
+@pytest.mark.parametrize(("disguised", "plain"), CONFUSABLE_PAIRS)
+def test_pure_script_token_is_preserved_verbatim(disguised, plain):
     result = CytokineCommand().adjudicate(f"Prefix {disguised} suffix")
-    assert result["purified_payload"] == f"Prefix {plain} suffix"
+    assert result["purified_payload"] == f"Prefix {disguised} suffix"
+
+
+def test_legitimate_greek_sentence_is_preserved():
+    greek = "αυτο είναι ένα τεστ"
+    result = CytokineCommand().adjudicate(greek)
+    assert result["purified_payload"] == greek
+
+
+def test_legitimate_russian_sentence_is_preserved():
+    russian = "Привет мир, это тест"
+    result = CytokineCommand().adjudicate(russian)
+    assert result["purified_payload"] == russian
 
 
 def test_confusable_pairs_are_non_ascii_and_distinct():

@@ -788,18 +788,32 @@ class SanitasSwarm(SentinelCell):
     _vit_c_applied: bool
 
     # Unicode format characters that carry no display value: zero-width and
-    # bidi controls, soft hyphen, joiners, line/paragraph separators, and
-    # deprecated format controls. ZWJ (U+200D) is handled separately because
-    # it is legitimate inside emoji sequences.
+    # bidi controls, soft hyphen, and deprecated format controls.
+    # ZWNJ/ZWJ (U+200C/U+200D) are handled separately: both are legitimate
+    # orthography in Arabic-script and Indic text, and ZWJ joins emoji.
+    # Line/paragraph separators become newlines, never deletion, so words
+    # on either side are not fused together.
     _INVISIBLE_CODEPOINTS = frozenset(
         "\u00ad\u034f\u061c\u1160\u17b4\u17b5\u180e"
-        "\u200b\u200c\u200e\u200f"
-        "\u2028\u2029\u202a\u202b\u202c\u202d\u202e"
+        "\u200b\u200e\u200f"
+        "\u202a\u202b\u202c\u202d\u202e"
         "\u2060\u2061\u2062\u2063\u2064"
         "\u2066\u2067\u2068\u2069\u206a\u206b\u206c\u206d\u206e\u206f"
-        "\ufeff"
+        "\u2800\u3164\uffa0\ufeff"
     )
+    _ZWNJ = "\u200c"
     _ZWJ = "\u200d"
+    _SEPARATORS = {"\u2028": "\n", "\u2029": "\n\n"}
+    # Scripts whose orthography legitimately uses ZWNJ/ZWJ between letters:
+    # Arabic-script blocks and the Indic blocks.
+    _JOINER_SCRIPT_RANGES = (
+        (0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
+        (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),
+        (0x0900, 0x097F), (0x0980, 0x09FF), (0x0A00, 0x0A7F),
+        (0x0A80, 0x0AFF), (0x0B00, 0x0B7F), (0x0B80, 0x0BFF),
+        (0x0C00, 0x0C7F), (0x0C80, 0x0CFF), (0x0D00, 0x0D7F),
+        (0x0D80, 0x0DFF), (0x0E00, 0x0E7F),
+    )
     # Cyrillic homoglyph substitution patterns (commonly abused characters)
     _HOMOGLYPH_INTRUSION = re.compile(r'[а-яёА-ЯЁ]')
     # Probable encoded payload blobs (base64-like sequences)
@@ -837,24 +851,69 @@ class SanitasSwarm(SentinelCell):
         following = payload[index + 1] if index + 1 < len(payload) else ""
         return self._is_emoji_like(previous) and self._is_emoji_like(following)
 
+    def _joiner_is_legitimate(self, payload: str, index: int) -> bool:
+        """ZWNJ/ZWJ between letters of a script that uses them (Persian
+        ZWNJ, Indic ZWJ conjuncts) or ZWJ inside an emoji sequence."""
+        if payload[index] == self._ZWJ and self._zwj_is_emoji_joiner(payload, index):
+            return True
+        if index == 0 or index + 1 >= len(payload):
+            return False
+        neighbours = (payload[index - 1], payload[index + 1])
+        return all(
+            any(lo <= ord(ch) <= hi for lo, hi in self._JOINER_SCRIPT_RANGES)
+            for ch in neighbours
+        )
+
+    @staticmethod
+    def _is_tag_character(char: str) -> bool:
+        # Unicode tag characters (U+E0001, U+E0020-U+E007F): invisible,
+        # no legitimate use in a prompt, the current smuggling vector.
+        code = ord(char)
+        return code == 0xE0001 or 0xE0020 <= code <= 0xE007F
+
+    @staticmethod
+    def _is_suspicious_variation_selector(payload: str, index: int) -> bool:
+        # U+FE00-U+FE0D select glyph variants for CJK/Mongolian text and
+        # are preserved there; between ASCII letters they only smuggle.
+        # U+FE0E/U+FE0F (text/emoji presentation) are always preserved.
+        if not 0xFE00 <= ord(payload[index]) <= 0xFE0D:
+            return False
+        neighbours = ""
+        if index:
+            neighbours += payload[index - 1]
+        if index + 1 < len(payload):
+            neighbours += payload[index + 1]
+        return bool(neighbours) and all(ch.isascii() and ch.isalnum()
+                                        for ch in neighbours)
+
+    def _char_is_disguise(self, payload: str, index: int) -> bool:
+        char = payload[index]
+        if char in (self._ZWNJ, self._ZWJ):
+            return not self._joiner_is_legitimate(payload, index)
+        if char in self._SEPARATORS:
+            return True
+        return (
+            char in self._INVISIBLE_CODEPOINTS
+            or self._is_tag_character(char)
+            or self._is_suspicious_variation_selector(payload, index)
+        )
+
     def _has_invisible_disguise(self, payload: str) -> bool:
         """True when the payload carries an invisible character with no
-        legitimate display role. ZWJ inside an emoji sequence is allowed."""
-        for index, char in enumerate(payload):
-            if char == self._ZWJ:
-                if not self._zwj_is_emoji_joiner(payload, index):
-                    return True
-            elif char in self._INVISIBLE_CODEPOINTS:
-                return True
-        return False
+        legitimate display role in context. Legitimate ZWNJ/ZWJ use and
+        emoji presentation selectors are allowed."""
+        return any(self._char_is_disguise(payload, i)
+                   for i in range(len(payload)))
 
     def _strip_invisible(self, payload: str) -> str:
         kept = []
         for index, char in enumerate(payload):
-            if char == self._ZWJ:
-                if self._zwj_is_emoji_joiner(payload, index):
+            if char in self._SEPARATORS:
+                kept.append(self._SEPARATORS[char])
+            elif char in (self._ZWNJ, self._ZWJ):
+                if self._joiner_is_legitimate(payload, index):
                     kept.append(char)
-            elif char not in self._INVISIBLE_CODEPOINTS:
+            elif not self._char_is_disguise(payload, index):
                 kept.append(char)
         return "".join(kept)
 
