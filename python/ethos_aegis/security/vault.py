@@ -259,7 +259,7 @@ class SecureVault:
 
     Every stored value is encrypted with AES-256-GCM (via the vetted
     ``cryptography`` library, installed with the ``crypto`` extra:
-    ``pip install "ethos-aegis[crypto]"``) under a per-entry key derived
+    ``python -m pip install -e "./python[crypto]"``) under a per-entry key derived
     from the passphrase with PBKDF2-HMAC-SHA256 at 600,000 iterations
     (the OWASP minimum) and a unique random 16-byte salt and 12-byte
     nonce per entry. The entry name is bound as AEAD associated data,
@@ -309,7 +309,7 @@ class SecureVault:
             raise VaultCryptoUnavailable(
                 "SecureVault requires the vetted AEAD implementation from "
                 "the optional 'cryptography' extra to encrypt stored "
-                "secrets: pip install \"ethos-aegis[crypto]\". Refusing to "
+                "secrets: python -m pip install -e \"./python[crypto]\". Refusing to "
                 "silently downgrade to XOR obfuscation. If obfuscation-only "
                 "storage is a conscious choice, pass allow_obfuscation=True "
                 "(not encryption; do not rely on it for confidentiality)."
@@ -511,10 +511,40 @@ class SecureVault:
 
     def export_records(self) -> Dict[str, Dict]:
         """Return a deep copy of the stored ciphertext records (no
-        plaintext, no keys). Suitable for persistence by the operator
-        or migration into another vault instance."""
+        plaintext, no keys). Note the record HMAC signing key is
+        derived with this vault's salt, so records alone are readable
+        only by a vault constructed with the same passphrase and
+        ``salt=``. Prefer ``export_state()`` for persistence or
+        cross-instance migration."""
         with self._lock:
             return json.loads(json.dumps(self._store))
+
+    def export_state(self) -> Dict:
+        """Return everything needed to restore this vault in another
+        instance with the same passphrase: the vault salt (not a
+        secret) plus the ciphertext records. No plaintext, no keys.
+        The passphrase itself is never exported."""
+        with self._lock:
+            return {
+                "format": "ethos-aegis-vault-state",
+                "version": self.FORMAT_VERSION,
+                "vault_salt": base64.b64encode(self._salt).decode(),
+                "records": json.loads(json.dumps(self._store)),
+            }
+
+    @classmethod
+    def from_state(cls, state: Dict, passphrase: Optional[str] = None,
+                   *, allow_obfuscation: bool = False) -> "SecureVault":
+        """Rebuild a vault from ``export_state()`` output. The same
+        passphrase used by the exporting vault is required; a wrong
+        passphrase fails integrity/authentication checks on read."""
+        if state.get("format") != "ethos-aegis-vault-state":
+            raise ValueError("not an ethos-aegis vault state export")
+        salt = base64.b64decode(state["vault_salt"], validate=True)
+        vault = cls(passphrase, allow_obfuscation=allow_obfuscation,
+                    salt=salt)
+        vault.import_records(state.get("records", {}))
+        return vault
 
     def import_records(self, records: Dict[str, Dict]) -> int:
         """Import ciphertext records previously produced by

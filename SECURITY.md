@@ -49,7 +49,7 @@ Out of scope:
 3. **Append-only audit ledger** — SHA-256 hash chain detects tampering
 4. **Non-root Docker** — runtime image runs as uid 1001 (aegis)
 5. **Secrets never in code** — use `SecureVault` for API keys, with the
-   `crypto` extra installed (`pip install "ethos-aegis[crypto]"`): values
+   `crypto` extra installed (`python -m pip install -e "./python[crypto]"`): values
    are encrypted with AES-256-GCM from the vetted `cryptography` library,
    per-entry keys derived via PBKDF2-HMAC-SHA256 at 600,000 iterations
    with unique salt and nonce per entry. Without the extra the vault

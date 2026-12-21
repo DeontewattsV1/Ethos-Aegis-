@@ -167,7 +167,7 @@ def test_tampered_legacy_record_is_not_migrated():
 
 def test_missing_cryptography_extra_fails_closed(monkeypatch):
     monkeypatch.setattr(vault_module, "_load_aesgcm", lambda: None)
-    with pytest.raises(VaultCryptoUnavailable, match="ethos-aegis\\[crypto\\]"):
+    with pytest.raises(VaultCryptoUnavailable, match=r"python\[crypto\]"):
         SecureVault(passphrase=PASSPHRASE)
 
 
@@ -186,3 +186,16 @@ def test_codex_reports_aead_mode():
     vault = make_vault()
     assert vault.codex()["mode"] == "AES-256-GCM"
     assert vault.codex()["format_version"] == 2
+
+
+def test_export_state_round_trip_default_constructed_vaults():
+    """A default-constructed (random-salt) vault's export must be
+    readable by an independently constructed vault with the same
+    passphrase — the salt travels with the state export."""
+    vault = SecureVault(passphrase=PASSPHRASE)
+    vault.store("API_KEY", "sk-test-value")
+    state = vault.export_state()
+    restored = SecureVault.from_state(state, passphrase=PASSPHRASE)
+    assert restored.retrieve("API_KEY") == "sk-test-value"
+    wrong = SecureVault.from_state(state, passphrase="wrong-passphrase")
+    assert wrong.retrieve("API_KEY") is None
