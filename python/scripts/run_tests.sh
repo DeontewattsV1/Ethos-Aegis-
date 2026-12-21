@@ -19,7 +19,7 @@ echo "════════════════════════�
 # Ensure pytest is available
 if ! python -m pytest --version &>/dev/null; then
     echo "▸ pytest not found — installing..."
-    pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
+    python -m pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
 fi
 
 PYTEST_ARGS="-v --tb=short"
@@ -32,7 +32,7 @@ for arg in "$@"; do
             echo "  Mode: FAST (fail on first error)"
             ;;
         --coverage)
-            pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
+            python -m pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q
             PYTEST_ARGS="$PYTEST_ARGS --cov=ethos_aegis --cov-report=term-missing"
             echo "  Mode: COVERAGE"
             ;;
