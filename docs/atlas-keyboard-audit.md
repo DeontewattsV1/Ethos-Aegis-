@@ -39,7 +39,8 @@ focus ring and the visible selection disagreed.
 `cycleCell(dir, moveFocus)` now accepts a `moveFocus` flag. The global
 `keydown` handler passes `true`, so after selecting the next cell it focuses
 that cell's roster button and calls `scrollIntoView({block: "nearest"})`. Mouse
-and canvas selection still call `cycleCell` without moving focus, so pointer
+and the prev/next buttons also move focus to the selected roster
+button. Canvas selection still calls `cycleCell` without moving focus, so pointer
 use is unchanged.
 
 ## Residual limitations
