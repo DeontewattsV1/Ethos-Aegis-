@@ -90,9 +90,12 @@ jobs:
 
       - name: Resolve tag
         id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
-          if [ -n "${{ github.event.inputs.tag }}" ]; then
-            echo "name=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          if [ -n "${INPUT_TAG}" ]; then
+          case "${INPUT_TAG}" in celestial-v[0-9]*) ;; *) echo invalid tag; exit 1;; esac
+            echo "name=${INPUT_TAG}" >> "$GITHUB_OUTPUT"
           else
             echo "name=${GITHUB_REF##*/}" >> "$GITHUB_OUTPUT"
           fi
@@ -148,3 +151,4 @@ jobs:
         run: |
           python -m pip install --upgrade twine
           python -m twine upload artifacts/dist/*
+        
