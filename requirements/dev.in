@@ -1,0 +1,11 @@
+# Direct development dependencies from the root and python project extras.
+pytest
+pytest-cov
+hypothesis
+mypy
+ruff==0.16.10
+build
+twine
+setuptools
+wheel
+cryptography
