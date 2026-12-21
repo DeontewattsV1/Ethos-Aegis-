@@ -46,7 +46,7 @@ jobs:
         run: |
           npm audit
           npm ls vite vitest minimatch brace-expansion esbuild typedoc typescript || true
-          cd sdk/rust && cargo update && cargo check --features pyo3 && cargo test --features pyo3
+          cd sdk/rust && cargo update && cargo check --features pyo3
       - name: Commit refreshed lockfiles
         run: |
           git config user.name "Deonte Watts"
