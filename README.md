@@ -2,6 +2,8 @@
 
 # Ethos Aegis
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18442/baseline)](https://www.bestpractices.dev/projects/18442)
+
 **An immune system for AI: 14 leukocyte-inspired defense cells that detect prompt injection, purify hostile input, remember attacks, and issue a verdict before your model ever sees the payload.**
 
 ▶ **[Enter the 3D Cell Atlas](https://deontewattsv1.github.io/Ethos-Aegis-/docs/aegis-brief/docutype.html)** — orbit all 14 cells, isolate one, open it into a cutaway. Everything you hover or tap answers with its Name, Source, Use, and how it completes the system.
