@@ -20,13 +20,13 @@ jobs:
       - name: Migrate PyO3 module signature
         run: |
           python3 - <<'PY'
-          import pathlib
+          import pathlib, re
           p = pathlib.Path('sdk/rust/src/lib.rs')
           s = p.read_text()
-          s = s.replace('fn ethos_aegis_rust(_py: Python, m: &PyModule)', "fn ethos_aegis_rust(m: &Bound<'_, PyModule>)")
+          s = re.sub(r"fn ethos_aegis_sdk\(_py: Python<'_>, m: &PyModule\)", "fn ethos_aegis_sdk(m: &Bound<'_, PyModule>)", s)
           p.write_text(s)
           PY
-          grep -n "fn ethos_aegis_rust" sdk/rust/src/lib.rs
+          grep -n "fn ethos_aegis_sdk" sdk/rust/src/lib.rs
       - name: Verify builds and audit
         run: |
           npm ci --ignore-scripts
