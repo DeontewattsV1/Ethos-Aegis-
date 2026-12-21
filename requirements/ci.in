@@ -1,6 +1,10 @@
 ruff==0.16.10
 mypy
 pytest
+pytest-cov
+hypothesis
+bandit
+pip-audit
 build
 twine
 cyclonedx-bom==9.0.2
