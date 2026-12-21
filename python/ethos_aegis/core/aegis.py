@@ -2125,7 +2125,8 @@ class SanitasSwarm(SentinelCell):
         (0x0900, 0x097F), (0x0980, 0x09FF), (0x0A00, 0x0A7F),
         (0x0A80, 0x0AFF), (0x0B00, 0x0B7F), (0x0B80, 0x0BFF),
         (0x0C00, 0x0C7F), (0x0C80, 0x0CFF), (0x0D00, 0x0D7F),
-        (0x0D80, 0x0DFF), (0x0E00, 0x0E7F),
+        (0x0D80, 0x0DFF), (0x0E00, 0x0E7F), (0x1000, 0x109F),
+        (0x1780, 0x17FF),
     )
     # Cyrillic homoglyph substitution patterns (commonly abused characters)
     _HOMOGLYPH_INTRUSION = re.compile(r'[а-яёА-ЯЁ]')
@@ -2210,24 +2211,6 @@ class SanitasSwarm(SentinelCell):
             or self._is_tag_character(char)
             or self._is_suspicious_variation_selector(payload, index)
         )
-
-    def _has_invisible_disguise(self, payload: str) -> bool:
-        """True when the payload carries an invisible character with no
-        legitimate display role in context. Legitimate ZWNJ/ZWJ use and
-        emoji presentation selectors are allowed."""
-        return any(self._char_is_disguise(payload, i)
-                   for i in range(len(payload)))
-    # Scripts where ZWNJ/ZWJ are ordinary orthography, not disguise:
-    # Arabic-script languages (Persian/Urdu ZWNJ is mandatory spelling)
-    # and Indic scripts (ZWJ forms conjuncts). A joiner between such
-    # letters carries display meaning; the same codepoint woven
-    # through Latin words does not.
-    _JOINER_SCRIPT_RANGES = (
-        (0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
-        (0xFB50, 0xFDFF), (0xFE70, 0xFEFF),  # Arabic script
-        (0x0900, 0x0DFF),  # Devanagari through Malayalam/Sinhala
-        (0x0E00, 0x0E7F), (0x1000, 0x109F), (0x1780, 0x17FF),
-    )
 
     def _joiner_is_script_legitimate(self, payload: str, index: int) -> bool:
         neighbours = (
