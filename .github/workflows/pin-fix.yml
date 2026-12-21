@@ -20,8 +20,8 @@ jobs:
           sed -i 's/^ruff==.*/ruff/' requirements/ci.in
           grep -q '^setuptools' requirements/ci.in || echo setuptools >> requirements/ci.in
           grep -q '^wheel' requirements/ci.in || echo wheel >> requirements/ci.in
-          uv pip compile requirements/ci.in --universal --python-version 3.10 --generate-hashes -o requirements/ci.txt
-          uv pip compile pyproject.toml --extra dev --extra celestial --universal --python-version 3.10 --generate-hashes --no-emit-project -o requirements/dev.txt
+          uv pip compile requirements/ci.in --universal --python-version 3.10 --generate-hashes --output-file requirements/ci.txt
+          uv pip compile pyproject.toml --extra dev --extra celestial --universal --python-version 3.10 --generate-hashes --output-file requirements/dev.txt
           grep -E '^(ruff|setuptools|coverage)==' requirements/ci.txt requirements/dev.txt
       - name: Verify installs across versions
         run: |
