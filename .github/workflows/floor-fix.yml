@@ -42,9 +42,8 @@ jobs:
           PY
           bash -n python/scripts/run_tests.sh
           grep -rn "pytest>=" python/requirements.txt pyproject.toml python/pyproject.toml sdk/python/pyproject.toml
-      - name: Pin markdown-link-check in the lockfile
+      - name: Verify the npm lockfile stays clean and complete
         run: |
-          npm install --save-dev --save-exact --package-lock-only --ignore-scripts markdown-link-check@3.15.0
           npm audit
           node -e "const l=require('./package-lock.json');const pkgs=Object.entries(l.packages||{}).filter(([k])=>k);const missing=pkgs.filter(([,v])=>!v.integrity&&!v.link);console.log('packages',pkgs.length,'missing integrity',missing.map(([k])=>k));if(missing.length)process.exit(1)"
       - name: Commit and push
@@ -53,5 +52,5 @@ jobs:
           git config user.email "284501602+DeontewattsV1@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -s -m "fix(deps): raise pytest floors above PYSEC-2026-1845 and lock markdown-link-check"
+          git commit -s -m "fix(deps): raise pytest floors above PYSEC-2026-1845 and hash-pin runner installs"
           git push origin HEAD:security/pytest-floor-npm-pinning
