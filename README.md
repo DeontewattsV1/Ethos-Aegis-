@@ -2,7 +2,7 @@
 
 # Ethos Aegis
 
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18442/baseline)](https://www.bestpractices.dev/projects/18442)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18442/baseline)](https://www.bestpractices.dev/projects/18442) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/DeontewattsV1/Ethos-Aegis-/badge)](https://securityscorecards.dev/viewer/?uri=github.com/DeontewattsV1/Ethos-Aegis-)
 
 **An immune system for AI: 14 leukocyte-inspired defense cells that detect prompt injection, purify hostile input, remember attacks, and issue a verdict before your model ever sees the payload.**
 
