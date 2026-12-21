@@ -1,6 +1,6 @@
 name: Fuzz Author
 on:
-  workflow_dispatch:
+  push: {branches: [security/purifier-fuzzing], paths: ['.github/workflows/fuzz-author.yml']}
 permissions:
   contents: write
 jobs:
