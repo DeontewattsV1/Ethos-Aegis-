@@ -22,7 +22,7 @@ jobs:
           for name in ('requirements/ci.in', 'requirements/dev.in'):
               p = Path(name)
               lines = [l for l in p.read_text().splitlines() if not l.startswith(('pytest>=', 'pytest==', 'filelock')) and l.strip() != 'pytest']
-              lines += ['pytest>=9.0.3', 'filelock>=4.2.1']
+              lines += ['pytest>=9.0.3', 'filelock>=4.2.1; python_version >= "3.11"', 'filelock<3.20.4; python_version < "3.11"']
               p.write_text(chr(10).join(lines) + chr(10))
           run_tests = Path('python/scripts/run_tests.sh')
           text = run_tests.read_text()
