@@ -1,6 +1,5 @@
 ruff==0.16.10
 mypy
-pytest
 pytest-cov
 hypothesis
 bandit
@@ -10,3 +9,6 @@ twine
 cyclonedx-bom==9.0.2
 wheel
 setuptools>=83.0.0
+pytest>=9.0.3
+filelock>=4.2.1; python_version >= "3.11"
+filelock>=3.20.3,<3.20.4; python_version < "3.11"
