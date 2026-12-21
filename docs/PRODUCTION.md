@@ -62,9 +62,12 @@ never bypass.
   token, so the remaining manifests need an owner-side review.
 
 ## Known gaps / deliberate trade-offs
-- Branch protection, secret scanning, and push protection are GitHub
-  settings. The branch-protection API returns 403 with the current token, so
-  they must be confirmed in Settings by a repository admin.
+- Branch protection ("Protect main" ruleset: PR required, required checks
+  Pipeline Report / Lint & Format Check / HuludWatch AI-Hulud Gate /
+  Python 3.10-3.12, conversation resolution, up-to-date branches, no
+  force-push or deletion), secret scanning, push protection, Dependabot
+  alerts/updates, and private vulnerability reporting were enabled and
+  verified in Settings on 2026-12-19.
 - CI tests every Python classifier declared by `python/pyproject.toml`:
   3.10, 3.11, 3.12, 3.13, 3.14 and 3.15.
 - Coverage `fail_under = 80` in `python/pyproject.toml` (measured 81.92%
@@ -79,7 +82,7 @@ never bypass.
   cells-navigation MP4/JPG under `assets/brand/` and `docs/aegis-brief/`)
   is committed directly. Migrate to Git LFS or release assets before the
   next media batch; both copies are referenced, so neither is deleted here.
-- 22 top-level workflows overlap in places (CI, celestial, docs, readme,
+- 21 top-level workflows overlap in places (CI, celestial, docs, readme,
   static, SDK and DevSecOps checks); the inert nested files under
   `.github/workflows/` have been removed. Consolidate triggers
   gradually; do not disable a gate to make CI pass.
