@@ -263,6 +263,7 @@ There's also an **AEGIS-750** in development — the immune architecture reimagi
 I'd rather you trust this project than be impressed by it, so:
 
 - **This is a research-grade defensive system, not a certified product.** No production certification is claimed. Verdicts are evidence and recommendation; your independent policy checks remain the enforcement boundary.
+- **Measured, honestly:** on synthetic corpora the core withholds clearance on 100% of development-corpus attacks (0% benign false positives) but 52.9% on a fresh held-out set it wasn't built against — novel-metaphor paraphrase is the gap. Full methodology, per-category tables, blocklist baseline, and reproduction commands in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 - **Not on PyPI.** Source install only, as shown above. There are no purchasable plans; [`LICENSE_COMMERCIAL.md`](LICENSE_COMMERCIAL.md) describes optional future services and explicitly does not restrict rights already granted.
 - **Licensing is per distribution**, stated in the table above: root CC0-1.0, the `python/` package and SDKs MIT, visuals CC0-1.0. Older valid grants are not rescinded.
 - The atlas and board are **synthetic simulations** — beautiful, inspectable, and honest about being models.
