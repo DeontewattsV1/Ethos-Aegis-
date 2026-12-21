@@ -26,8 +26,39 @@ _vlog = logging.getLogger("ethos_aegis.security")
 
 # ── Cryptographic Primitives ──────────────────────────────────────────────────
 
-def _derive_key(passphrase: str, salt: bytes, iterations: int = 100_000) -> bytes:
-    """PBKDF2-HMAC-SHA256 key derivation — 100k iterations per NIST SP 800-132."""
+# OWASP Password Storage Cheat Sheet minimum for PBKDF2-HMAC-SHA256.
+PBKDF2_ITERATIONS = 600_000
+
+# Legacy (v1) vault records used repeating-key XOR obfuscation with these
+# weaker KDF parameters. They are retained ONLY to read and migrate old
+# records; nothing new is ever written in the v1 format unless the operator
+# explicitly opts into obfuscation-only mode (see SecureVault).
+_LEGACY_SIGN_ITERATIONS = 100_000
+_LEGACY_OBFUSC_ITERATIONS = 50_000
+
+
+class VaultCryptoUnavailable(RuntimeError):
+    """Raised when SecureVault cannot encrypt because the vetted AEAD
+    implementation (the optional ``cryptography`` extra) is not installed
+    and the operator has not explicitly opted into obfuscation-only mode.
+    The vault fails closed rather than silently downgrading."""
+
+
+def _load_aesgcm():
+    """Return the AESGCM class from the optional ``cryptography`` extra,
+    or None if it is not installed. Kept as a function so tests can
+    simulate the missing-extra environment."""
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    except ImportError:
+        return None
+    return AESGCM
+
+
+def _derive_key(passphrase: str, salt: bytes,
+                iterations: int = PBKDF2_ITERATIONS) -> bytes:
+    """PBKDF2-HMAC-SHA256 key derivation — 600k iterations (OWASP minimum
+    for PBKDF2-HMAC-SHA256), 256-bit output."""
     return hashlib.pbkdf2_hmac("sha256", passphrase.encode(), salt, iterations, dklen=32)
 
 
@@ -42,7 +73,11 @@ def _verify(key: bytes, data: bytes, sig: str) -> bool:
 
 
 def _xor_obfuscate(data: bytes, key: bytes) -> bytes:
-    """XOR stream obfuscation — prevents plaintext values in memory dumps."""
+    """Repeating-key XOR obfuscation. This is NOT encryption and provides
+    no confidentiality against anyone who can read the stored record; it
+    only keeps plaintext out of casual memory dumps. Retained solely to
+    read/migrate legacy v1 records and for the explicit obfuscation-only
+    opt-in mode. New records use AES-256-GCM (see SecureVault)."""
     stream = (key * ((len(data) // len(key)) + 1))[:len(data)]
     return bytes(a ^ b for a, b in zip(data, stream))
 
@@ -220,62 +255,290 @@ class AuditLedger:
 
 class SecureVault:
     """
-    Encrypted runtime configuration store.
+    AEAD-encrypted runtime configuration store.
 
-    Every stored value is XOR-obfuscated (so it doesn't appear in plaintext in
-    memory) and HMAC-tagged (so any modification is detectable). The vault uses
-    a two-key architecture: one key for HMAC signing, a second derived key for
-    obfuscation, following the principle that the same key should never serve
-    two cryptographic purposes.
+    Every stored value is encrypted with AES-256-GCM (via the vetted
+    ``cryptography`` library, installed with the ``crypto`` extra:
+    ``pip install "ethos-aegis[crypto]"``) under a per-entry key derived
+    from the passphrase with PBKDF2-HMAC-SHA256 at 600,000 iterations
+    (the OWASP minimum) and a unique random 16-byte salt and 12-byte
+    nonce per entry. The entry name is bound as AEAD associated data,
+    and each record also carries an HMAC-SHA256 tag under a separate
+    domain-separated signing key, verified in constant time before
+    decryption is attempted. Records are versioned (``"v": 2``).
 
-    Optional TTL support allows secrets (like API keys) to automatically expire
-    after a configurable number of seconds, reducing the window of exposure if
-    a key is later revoked or rotated.
+    Fail-closed by default: if the ``cryptography`` extra is not
+    installed, construction raises :class:`VaultCryptoUnavailable`
+    rather than silently downgrading to obfuscation. Operators who
+    consciously want the old behaviour may pass
+    ``allow_obfuscation=True``; that mode is repeating-key XOR
+    obfuscation plus HMAC integrity — explicitly NOT encryption, and
+    not suitable for secrets whose confidentiality matters.
+
+    Legacy v1 records (XOR-obfuscated, written by releases before the
+    AEAD vault) are detected on read, verified against their legacy
+    HMAC tag, decrypted, and immediately re-encrypted in v2 format —
+    never silently kept as XOR. ``migrate_legacy()`` performs the same
+    upgrade eagerly for every stored record. ``export_records()`` /
+    ``import_records()`` move ciphertext records between vault
+    instances (e.g. to migrate a persisted legacy vault); importing
+    into a vault with a different passphrase fails integrity checks on
+    read, as it should.
+
+    Optional TTL support allows secrets (like API keys) to automatically
+    expire after a configurable number of seconds, reducing the window
+    of exposure if a key is later revoked or rotated.
+
+    Note on scope: this is an in-memory store. AES-256-GCM protects the
+    stored records against disclosure of the record set itself; it does
+    not protect against an attacker who can read live process memory or
+    the passphrase. Use an OS keyring / secret manager for encryption
+    at rest across restarts.
     """
 
-    def __init__(self, passphrase: Optional[str] = None):
-        self._salt       = secrets.token_bytes(16)
-        pp               = passphrase or secrets.token_hex(32)
-        self._sign_key   = _derive_key(pp, self._salt)
-        self._obfusc_key = _derive_key(pp + "_obfusc", self._salt, iterations=50_000)
+    FORMAT_VERSION = 2
+    ALGORITHM = "AES-256-GCM"
+    KDF = "PBKDF2-HMAC-SHA256"
+
+    def __init__(self, passphrase: Optional[str] = None, *,
+                 allow_obfuscation: bool = False,
+                 salt: Optional[bytes] = None):
+        self._aesgcm = _load_aesgcm()
+        self._obfuscation_only = self._aesgcm is None
+        if self._obfuscation_only and not allow_obfuscation:
+            raise VaultCryptoUnavailable(
+                "SecureVault requires the vetted AEAD implementation from "
+                "the optional 'cryptography' extra to encrypt stored "
+                "secrets: pip install \"ethos-aegis[crypto]\". Refusing to "
+                "silently downgrade to XOR obfuscation. If obfuscation-only "
+                "storage is a conscious choice, pass allow_obfuscation=True "
+                "(not encryption; do not rely on it for confidentiality)."
+            )
+        if self._obfuscation_only:
+            _vlog.warning(
+                "SecureVault: OBFUSCATION-ONLY mode (explicit opt-in). "
+                "Values are XOR-obfuscated, NOT encrypted."
+            )
+        # Random per instance by default. An explicit salt is accepted
+        # only so records exported from another instance (in particular
+        # legacy v1 records, whose HMAC/XOR keys are salt-derived) can
+        # be verified and migrated; it is not a secret.
+        self._salt = salt if salt is not None else secrets.token_bytes(16)
+        # Retained for per-entry key derivation and legacy migration.
+        self._passphrase = passphrase or secrets.token_hex(32)
+        self._sign_key = _derive_key(
+            self._passphrase + "\x00ethos-aegis-vault-sign", self._salt)
+        self._legacy_keys: Optional[Tuple[bytes, bytes]] = None
         self._store: Dict[str, Dict] = {}
-        self._lock       = threading.RLock()
-        self._accesses   = 0
+        self._lock = threading.RLock()
+        self._accesses = 0
+
+    # ── record construction ──────────────────────────────────────────
+
+    def _record_tag(self, key: str, rec: Dict) -> str:
+        canon = json.dumps(
+            {k: rec[k] for k in
+             ("v", "alg", "kdf", "iterations", "salt", "nonce", "data")},
+            sort_keys=True, separators=(",", ":"),
+        )
+        return _sign(self._sign_key, f"{key}:{canon}".encode())
+
+    def _encrypt_record(self, key: str, value: str,
+                        stored_at: str, ttl: Optional[int]) -> Dict:
+        if self._obfuscation_only:
+            sign_key, obfusc_key = self._get_legacy_keys()
+            encoded = base64.b64encode(
+                _xor_obfuscate(value.encode(), obfusc_key)).decode()
+            return {
+                "data": encoded,
+                "tag": _sign(sign_key, f"{key}:{encoded}".encode()),
+                "stored_at": stored_at, "ttl": ttl,
+            }
+        salt = secrets.token_bytes(16)
+        nonce = secrets.token_bytes(12)
+        entry_key = bytearray(_derive_key(self._passphrase, salt))
+        try:
+            ciphertext = self._aesgcm(bytes(entry_key)).encrypt(
+                nonce, value.encode(),
+                f"ethos-aegis-vault-v2:{key}".encode(),
+            )
+        finally:
+            entry_key[:] = b"\x00" * len(entry_key)
+        rec = {
+            "v": self.FORMAT_VERSION,
+            "alg": self.ALGORITHM,
+            "kdf": self.KDF,
+            "iterations": PBKDF2_ITERATIONS,
+            "salt": base64.b64encode(salt).decode(),
+            "nonce": base64.b64encode(nonce).decode(),
+            "data": base64.b64encode(ciphertext).decode(),
+            "stored_at": stored_at, "ttl": ttl,
+        }
+        rec["tag"] = self._record_tag(key, rec)
+        return rec
+
+    def _get_legacy_keys(self) -> Tuple[bytes, bytes]:
+        if self._legacy_keys is None:
+            self._legacy_keys = (
+                _derive_key(self._passphrase, self._salt,
+                            iterations=_LEGACY_SIGN_ITERATIONS),
+                _derive_key(self._passphrase + "_obfusc", self._salt,
+                            iterations=_LEGACY_OBFUSC_ITERATIONS),
+            )
+        return self._legacy_keys
+
+    # ── public API ───────────────────────────────────────────────────
 
     def store(self, key: str, value: str, ttl: Optional[int] = None) -> None:
-        """Store an obfuscated, signed value. TTL is seconds until expiry."""
+        """Store an encrypted, integrity-tagged value. TTL is seconds
+        until expiry."""
         with self._lock:
-            raw      = value.encode()
-            obf      = _xor_obfuscate(raw, self._obfusc_key)
-            encoded  = base64.b64encode(obf).decode()
-            tag      = _sign(self._sign_key, f"{key}:{encoded}".encode())
-            self._store[key] = {
-                "data": encoded, "tag": tag,
-                "stored_at": datetime.now(timezone.utc).isoformat(),
-                "ttl": ttl,
-            }
+            self._store[key] = self._encrypt_record(
+                key, value, datetime.now(timezone.utc).isoformat(), ttl)
 
     def retrieve(self, key: str) -> Optional[str]:
-        """Retrieve a value. Returns None on missing key, expiry, or integrity failure."""
+        """Retrieve a value. Returns None on missing key, expiry, or
+        integrity/authentication failure. Legacy v1 records are
+        re-encrypted to v2 on first read."""
         with self._lock:
             self._accesses += 1
             rec = self._store.get(key)
             if not rec:
                 return None
-            # TTL check
-            if rec["ttl"] is not None:
+            if rec.get("ttl") is not None:
                 age = (datetime.now(timezone.utc) -
                        datetime.fromisoformat(rec["stored_at"])).total_seconds()
                 if age > rec["ttl"]:
                     del self._store[key]
                     _vlog.warning(f"SecureVault: key '{key}' TTL expired")
                     return None
-            # Integrity check
-            if not _verify(self._sign_key, f"{key}:{rec['data']}".encode(), rec["tag"]):
-                _vlog.critical(f"SecureVault: INTEGRITY VIOLATION on key '{key}' — possible tampering")
-                return None
-            raw = _xor_obfuscate(base64.b64decode(rec["data"]), self._obfusc_key)
-            return raw.decode()
+            if rec.get("v") == self.FORMAT_VERSION:
+                return self._retrieve_v2(key, rec)
+            if "v" not in rec:
+                return self._retrieve_legacy(key, rec)
+            _vlog.critical(
+                f"SecureVault: unknown record version {rec.get('v')!r} "
+                f"for key '{key}' — refusing to read")
+            return None
+
+    def _retrieve_v2(self, key: str, rec: Dict) -> Optional[str]:
+        try:
+            expected_tag = self._record_tag(key, rec)
+        except (KeyError, TypeError):
+            _vlog.critical(f"SecureVault: malformed v2 record for key '{key}'")
+            return None
+        if not _hmac_module.compare_digest(expected_tag, str(rec.get("tag", ""))):
+            _vlog.critical(
+                f"SecureVault: INTEGRITY VIOLATION on key '{key}' — possible tampering")
+            return None
+        if (rec.get("alg") != self.ALGORITHM or rec.get("kdf") != self.KDF
+                or int(rec.get("iterations", 0)) < PBKDF2_ITERATIONS):
+            _vlog.critical(
+                f"SecureVault: refusing weakened crypto parameters on key '{key}'")
+            return None
+        if self._obfuscation_only:
+            _vlog.critical(
+                f"SecureVault: v2 record for key '{key}' cannot be read "
+                "without the 'cryptography' extra")
+            return None
+        try:
+            salt = base64.b64decode(rec["salt"], validate=True)
+            nonce = base64.b64decode(rec["nonce"], validate=True)
+            ciphertext = base64.b64decode(rec["data"], validate=True)
+        except (ValueError, TypeError):
+            _vlog.critical(f"SecureVault: malformed v2 record for key '{key}'")
+            return None
+        entry_key = bytearray(_derive_key(
+            self._passphrase, salt, iterations=int(rec["iterations"])))
+        try:
+            plaintext = self._aesgcm(bytes(entry_key)).decrypt(
+                nonce, ciphertext, f"ethos-aegis-vault-v2:{key}".encode())
+        except Exception:
+            # AEAD tag verification failed: wrong passphrase or tampering.
+            _vlog.critical(
+                f"SecureVault: AEAD authentication failed on key '{key}' — "
+                "wrong passphrase or tampered ciphertext")
+            return None
+        finally:
+            entry_key[:] = b"\x00" * len(entry_key)
+        return plaintext.decode()
+
+    def _retrieve_legacy(self, key: str, rec: Dict) -> Optional[str]:
+        sign_key, obfusc_key = self._get_legacy_keys()
+        if not _verify(sign_key, f"{key}:{rec.get('data', '')}".encode(),
+                       str(rec.get("tag", ""))):
+            _vlog.critical(
+                f"SecureVault: INTEGRITY VIOLATION on legacy key '{key}' — "
+                "possible tampering or wrong passphrase")
+            return None
+        try:
+            raw = _xor_obfuscate(
+                base64.b64decode(rec["data"], validate=True), obfusc_key)
+            value = raw.decode()
+        except (ValueError, TypeError, UnicodeDecodeError):
+            _vlog.critical(f"SecureVault: malformed legacy record for key '{key}'")
+            return None
+        if self._obfuscation_only:
+            _vlog.warning(
+                f"SecureVault: legacy XOR record '{key}' read in "
+                "obfuscation-only mode; install the 'crypto' extra to "
+                "migrate it to AES-256-GCM")
+            return value
+        _vlog.warning(
+            f"SecureVault: migrating legacy XOR record '{key}' to "
+            "AES-256-GCM (v2) on read")
+        self._store[key] = self._encrypt_record(
+            key, value, rec.get("stored_at",
+                                 datetime.now(timezone.utc).isoformat()),
+            rec.get("ttl"))
+        return value
+
+    def migrate_legacy(self) -> int:
+        """Eagerly re-encrypt every legacy v1 (XOR) record as v2
+        AES-256-GCM. Returns the number of records migrated. Records
+        that fail legacy integrity checks are left untouched and
+        reported in the log; expired records are dropped."""
+        migrated = 0
+        with self._lock:
+            for key in list(self._store.keys()):
+                rec = self._store[key]
+                if "v" in rec:
+                    continue
+                if self.retrieve(key) is not None and \
+                        self._store.get(key, {}).get("v") == self.FORMAT_VERSION:
+                    migrated += 1
+        return migrated
+
+    def export_records(self) -> Dict[str, Dict]:
+        """Return a deep copy of the stored ciphertext records (no
+        plaintext, no keys). Suitable for persistence by the operator
+        or migration into another vault instance."""
+        with self._lock:
+            return json.loads(json.dumps(self._store))
+
+    def import_records(self, records: Dict[str, Dict]) -> int:
+        """Import ciphertext records previously produced by
+        ``export_records()`` or by a legacy (v1) vault. Legacy records
+        verify only under the original passphrase and vault salt (pass
+        ``salt=`` to the constructor); records are
+        integrity-checked on read, not on import; legacy records are
+        re-encrypted to v2 on first read or via ``migrate_legacy()``.
+        Returns the number of records imported."""
+        imported = 0
+        with self._lock:
+            for key, rec in records.items():
+                if not isinstance(rec, dict) or "data" not in rec \
+                        or "tag" not in rec:
+                    _vlog.warning(
+                        f"SecureVault: skipping malformed imported record '{key}'")
+                    continue
+                rec = dict(rec)
+                rec.setdefault("stored_at",
+                               datetime.now(timezone.utc).isoformat())
+                rec.setdefault("ttl", None)
+                self._store[key] = rec
+                imported += 1
+        return imported
 
     def remove(self, key: str) -> bool:
         with self._lock:
@@ -290,8 +553,16 @@ class SecureVault:
 
     def codex(self) -> Dict:
         with self._lock:
-            return {"keys": list(self._store.keys()), "count": len(self._store),
-                    "access_count": self._accesses}
+            return {
+                "keys": list(self._store.keys()),
+                "count": len(self._store),
+                "access_count": self._accesses,
+                "mode": ("obfuscation-only (NOT encryption)"
+                         if self._obfuscation_only else self.ALGORITHM),
+                "format_version": self.FORMAT_VERSION,
+                "legacy_records": sum(
+                    1 for r in self._store.values() if "v" not in r),
+            }
 
 
 # ── Integrity Verifier ────────────────────────────────────────────────────────
@@ -455,9 +726,11 @@ class VaultKeeper:
 
     def __init__(self, passphrase: Optional[str] = None,
                  archive_path: Optional[Path] = None,
-                 ledger_path:  Optional[Path] = None):
+                 ledger_path:  Optional[Path] = None,
+                 allow_obfuscation: bool = False):
         self.seal     = SessionSeal()
-        self.vault    = SecureVault(passphrase)
+        self.vault    = SecureVault(passphrase,
+                                    allow_obfuscation=allow_obfuscation)
         self.ledger   = AuditLedger(self.seal, path=ledger_path)
         self.verifier = IntegrityVerifier()
         self.archive  = ThreatArchive(

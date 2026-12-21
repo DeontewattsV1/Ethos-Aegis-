@@ -9,6 +9,24 @@ the last tag.
 
 ## Unreleased
 
+### Security
+
+- **`SecureVault` now encrypts with AES-256-GCM.** Stored values use
+  the vetted `cryptography` library (new optional `crypto` extra:
+  `pip install "ethos-aegis[crypto]"`), per-entry keys derived with
+  PBKDF2-HMAC-SHA256 at 600,000 iterations (OWASP minimum, up from
+  100k/50k), unique salt and nonce per entry, entry name bound as
+  AEAD associated data, and an HMAC-SHA256 record tag verified in
+  constant time. Records are versioned (`"v": 2`). **Breaking:** the
+  vault now fails closed with `VaultCryptoUnavailable` when the extra
+  is missing instead of silently XOR-obfuscating; the old behaviour
+  remains only behind the explicit `allow_obfuscation=True` opt-in
+  and is documented as not encryption. Legacy XOR records are
+  detected, verified, and re-encrypted to AES-256-GCM on read (or
+  eagerly via `migrate_legacy()`); `export_records()` /
+  `import_records()` move ciphertext records between instances. The
+  core pipeline remains stdlib-only with zero mandatory dependencies.
+
 ### Added
 
 - **Threat taxonomy.** `docs/threat-taxonomy.md` expands all seven

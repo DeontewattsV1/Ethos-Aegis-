@@ -36,6 +36,11 @@ llm = [
 server = [
     "uvicorn>=0.30.0",
 ]
+crypto = [
+    # Vetted AEAD for SecureVault (AES-256-GCM). Optional: the core
+    # pipeline stays stdlib-only; the vault fails closed without it.
+    "cryptography>=42.0",
+]
 dev = [
     "pytest>=8.3.0",
     "pytest-cov>=5.0.0",
@@ -50,6 +55,8 @@ test = [
     "pytest>=8.3.0",
     "pytest-cov>=5.0.0",
     "pytest-timeout>=2.3.0",
+    # So the SecureVault AEAD tests actually run in CI instead of skipping.
+    "cryptography>=42.0",
 ]
 
 [project.urls]
