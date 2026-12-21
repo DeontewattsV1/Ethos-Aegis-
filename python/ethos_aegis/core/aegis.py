@@ -2255,6 +2255,8 @@ class SanitasSwarm(SentinelCell):
 
     def _invisible_is_disguise(self, payload: str, index: int) -> bool:
         char = payload[index]
+        if char in self._SEPARATORS:
+            return True
         if char in (self._ZWJ, "\u200c"):
             return not (self._zwj_is_emoji_joiner(payload, index)
                         or self._joiner_is_script_legitimate(payload, index))
