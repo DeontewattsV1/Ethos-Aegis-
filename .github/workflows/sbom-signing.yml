@@ -1,32 +1,150 @@
-# PREPARED for owner-session upload. SHA-pin REPLACE_WITH_SHA actions and
-# grant id-token/attestations permissions only on this release job.
+# Signed release artifacts: CycloneDX SBOMs, a source archive, a
+# release manifest, and checksums, signed keylessly with Sigstore
+# cosign and covered by a SLSA build provenance attestation, then
+# attached to the GitHub release. Verification commands are in
+# docs/compliance/SIGNED_RELEASES.md.
 name: SBOM + Signing + Provenance
+
 on:
-  release: {types: [published]}
+  release:
+    types: [published]
   workflow_dispatch:
-permissions: {contents: read}
+    inputs:
+      tag:
+        description: "Existing release tag to sign and attach artifacts to (for example v1.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
 jobs:
   sbom-sign:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write        # attach SBOM to release
-      packages: write        # push signed image
-      id-token: write        # cosign keyless / attestations
-      attestations: write    # SLSA provenance
+      contents: write # attach signed artifacts to the release
+      id-token: write # cosign keyless signing and provenance
+      attestations: write # SLSA build provenance attestation
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: {python-version: '3.12'}
-      - name: CycloneDX SBOM (Python)
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate the release tag
+        run: |
+          set -eu
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "::error::Refusing to sign unexpected tag: $TAG"; exit 1 ;;
+          esac
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null
+          echo "Signing release $TAG at $(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b204e725908f5655f4f6d46889d05f8b9 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: CycloneDX SBOM (Python environment)
         run: |
           pip install 'cyclonedx-bom==9.0.2'
-          cyclonedx-py environment --output-format JSON --output-file sbom-python.cdx.json
-      - name: CycloneDX SBOM (Node/image) # anchore/sbom-action, pin SHA
+          cyclonedx-py environment --output-format JSON --output-file sbom-python.cdx.json "$(which python)"
+
+      - name: CycloneDX SBOM (source tree, Syft)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with: {path: ., format: cyclonedx-json, output-file: sbom-repo.cdx.json}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: {name: sbom, path: 'sbom-*.cdx.json'}
-      # TODO(owner): docker build-push by digest, then:
-      #   cosign sign ghcr.io/deontewattsv1/ethos-aegis@<digest>
-      #   actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2 (subject = image digest)
-      #   attach sbom-*.cdx.json to the GitHub release
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom-source.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Build source archive, manifest, and checksums
+        run: |
+          set -eu
+          archive="ethos-aegis-${TAG}.tar.gz"
+          git archive --format=tar.gz --prefix="ethos-aegis-${TAG}/" --output="$archive" HEAD
+          python3 - "$archive" <<'PY'
+          import hashlib, json, os, subprocess, sys, datetime
+          files = [sys.argv[1], "sbom-python.cdx.json", "sbom-source.cdx.json"]
+          entries = []
+          for name in files:
+              digest = hashlib.sha256(open(name, "rb").read()).hexdigest()
+              entries.append({"file": name, "sha256": digest, "size_bytes": os.path.getsize(name)})
+          manifest = {
+              "project": "Ethos Aegis",
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "tag": os.environ["TAG"],
+              "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "generated_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "sbom_format": "CycloneDX JSON",
+              "signing": "Sigstore cosign keyless (GitHub Actions OIDC) plus GitHub build provenance attestation",
+              "files": entries,
+          }
+          with open("release-manifest.json", "w", encoding="utf-8") as handle:
+              json.dump(manifest, handle, indent=2)
+              handle.write("\n")
+          PY
+          sha256sum "$archive" sbom-python.cdx.json sbom-source.cdx.json release-manifest.json > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign release artifacts with cosign (keyless)
+        run: |
+          set -eu
+          for file in "ethos-aegis-${TAG}.tar.gz" sbom-python.cdx.json sbom-source.cdx.json release-manifest.json SHA256SUMS.txt; do
+            cosign sign-blob --yes \
+              --bundle "${file}.sigstore.json" \
+              --output-signature "${file}.sig" \
+              --output-certificate "${file}.pem" \
+              "$file"
+          done
+          ls -l *.sigstore.json *.sig *.pem
+
+      - name: Attest build provenance (SLSA)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            ethos-aegis-${{ env.TAG }}.tar.gz
+            sbom-python.cdx.json
+            sbom-source.cdx.json
+            release-manifest.json
+            SHA256SUMS.txt
+
+      - name: Upload workflow artifact copy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-release-${{ env.TAG }}
+          if-no-files-found: error
+          path: |
+            ethos-aegis-${{ env.TAG }}.tar.gz
+            sbom-python.cdx.json
+            sbom-source.cdx.json
+            release-manifest.json
+            SHA256SUMS.txt
+            *.sigstore.json
+            *.sig
+            *.pem
+
+      - name: Attach signed artifacts to the release
+        run: |
+          set -eu
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            "ethos-aegis-${TAG}.tar.gz" \
+            sbom-python.cdx.json \
+            sbom-source.cdx.json \
+            release-manifest.json \
+            SHA256SUMS.txt \
+            *.sigstore.json \
+            *.sig \
+            *.pem
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'
