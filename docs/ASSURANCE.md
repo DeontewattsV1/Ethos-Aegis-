@@ -33,16 +33,17 @@ Users **cannot** expect:
   corpus caveats are published. Pattern and heuristic detection can
   be evaded by sufficiently novel phrasing.
 - Confidentiality protection from `SecureVault` against an attacker
-  who can read process memory. As of this writing the vault
-  XOR-obfuscates values with a PBKDF2-derived key and HMAC-tags them:
-  that detects tampering and keeps plaintext out of casual memory
-  dumps, but repeating-key XOR is obfuscation, not AEAD encryption.
-  Do not rely on it as encryption at rest; use an OS keyring or a
-  vetted AEAD construction (e.g. AES-GCM / ChaCha20-Poly1305 via a
-  maintained crypto library) where confidentiality is required.
-  *(Owner: remove this paragraph only when the vault uses a vetted
-  AEAD or is explicitly relabeled obfuscation-only everywhere,
-  including `SECURITY.md`.)*
+  who can read live process memory or the vault passphrase. With the
+  `crypto` extra installed, stored records are AES-256-GCM encrypted
+  (vetted `cryptography` library; per-entry PBKDF2-HMAC-SHA256 keys
+  at 600,000 iterations, unique salt and nonce per entry, entry name
+  bound as associated data, HMAC-SHA256 record tag verified in
+  constant time). Without the extra the vault fails closed unless
+  the operator explicitly opts into `allow_obfuscation=True`, which
+  is XOR obfuscation — not encryption — and carries no
+  confidentiality claim. The vault is an in-memory store, not
+  encryption at rest across restarts; use an OS keyring or secret
+  manager for that.
 - Protection of systems the operator does not own, or authorization
   decisions. Detection never grants authority; CytokineCommand can
   only withhold an agent, never grant capability.
@@ -115,9 +116,9 @@ a downstream model or application that ignores the verdict.
   pipeline; disguises are normalized before scoring rather than
   matched raw.
 - **Economy of mechanism:** zero-dependency stdlib core; small,
-  auditable crypto surface (HMAC-SHA256, SHA-256, PBKDF2-HMAC-SHA256,
-  `secrets` CSPRNG, constant-time comparison) — with the XOR
-  obfuscation caveat stated plainly above.
+  auditable crypto surface (HMAC-SHA256, SHA-256, PBKDF2-HMAC-SHA256
+  at 600,000 iterations, AES-256-GCM via the optional vetted
+  `cryptography` extra, `secrets` CSPRNG, constant-time comparison).
 - **Open design:** all detection logic, tests, and this assurance
   case are public; security does not depend on secrecy of patterns.
 - **Honest measurement:** claims are labeled synthetic simulation /
@@ -131,9 +132,11 @@ a downstream model or application that ignores the verdict.
   provenance-recorded execution; no string-built queries in the core.
 - Broken cryptography: no MD5/SHA-1/DES/RC4 in the codebase
   (searched 2026-12-20); keys/nonces from `secrets`; HMAC verified
-  with `hmac.compare_digest`. Known weakness: vault XOR obfuscation
-  and PBKDF2 at 100k iterations (below current OWASP guidance of
-  600k for PBKDF2-HMAC-SHA256) — tracked as the top assurance gap.
+  with `hmac.compare_digest`. The vault's former XOR obfuscation and
+  100k-iteration PBKDF2 were replaced with AES-256-GCM and
+  PBKDF2-HMAC-SHA256 at 600,000 iterations (OWASP minimum); legacy
+  XOR records are re-encrypted on read and the vault fails closed
+  without the `crypto` extra.
 - Credential leakage: no secrets in code/fixtures (CONTRIBUTING rule,
   secret scanning + push protection, HuludWatch/TruffleHog
   provenance-safe observations); reports can contain input fragments,

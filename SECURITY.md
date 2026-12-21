@@ -44,11 +44,19 @@ Out of scope:
 
 ## Security Design Principles
 
-1. **Zero external runtime dependencies** — core package runs on stdlib only
+1. **Zero mandatory runtime dependencies** — core pipeline runs on stdlib only; `SecureVault` encryption uses the optional `crypto` extra (below) and fails closed without it
 2. **HMAC-signed verdicts** — `SessionSeal` signs every `AegisVerdict`
 3. **Append-only audit ledger** — SHA-256 hash chain detects tampering
 4. **Non-root Docker** — runtime image runs as uid 1001 (aegis)
-5. **Secrets never in code** — use `SecureVault` for API keys
+5. **Secrets never in code** — use `SecureVault` for API keys, with the
+   `crypto` extra installed (`pip install "ethos-aegis[crypto]"`): values
+   are encrypted with AES-256-GCM from the vetted `cryptography` library,
+   per-entry keys derived via PBKDF2-HMAC-SHA256 at 600,000 iterations
+   with unique salt and nonce per entry. Without the extra the vault
+   refuses to store secrets rather than downgrading; the explicit
+   `allow_obfuscation=True` mode is XOR obfuscation, **not encryption**,
+   and must not be relied on for confidentiality. Legacy XOR records
+   from earlier releases are re-encrypted to AES-256-GCM on read.
 
 ## Published advisories and vulnerability data
 

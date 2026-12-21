@@ -64,6 +64,7 @@ from ethos_aegis.security.vault import (
     VaultKeeper,
     SessionSeal,
     SecureVault,
+    VaultCryptoUnavailable,
     AuditLedger,
     IntegrityVerifier,
     ThreatArchive,
@@ -84,6 +85,7 @@ __all__ = [
     "NutrientPlex", "KineticRegimen", "SomnaticCycle", "NeuroStressBuffer",
     "HematopoieticBoost", "ProbiomicBaseline", "VitalityMonitor",
     # Security vault
-    "VaultKeeper", "SessionSeal", "SecureVault", "AuditLedger",
+    "VaultKeeper", "SessionSeal", "SecureVault", "VaultCryptoUnavailable",
+    "AuditLedger",
     "IntegrityVerifier", "ThreatArchive",
 ]
