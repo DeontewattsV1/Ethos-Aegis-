@@ -1,0 +1,57 @@
+name: Floor Fix
+
+on:
+  push:
+    branches: [security/pytest-floor-npm-pinning]
+    paths: [".github/workflows/floor-fix.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  floor-fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          ref: security/pytest-floor-npm-pinning
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Raise pytest floors and pin runner installs
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          edits = [
+              ("python/requirements.txt", "pytest>=8.0", "pytest>=9.0.3"),
+              ("pyproject.toml", "pytest>=8.3.2", "pytest>=9.0.3"),
+              ("python/pyproject.toml", "pytest>=8.3.0", "pytest>=9.0.3"),
+              ("sdk/python/pyproject.toml", "pytest>=8.0", "pytest>=9.0.3"),
+              ("python/scripts/run_tests.sh",
+               "pip install pytest-cov --break-system-packages -q",
+               'pip install --require-hashes -r "$REPO_ROOT/../requirements/dev.txt" --break-system-packages -q'),
+          ]
+          for path, old, new in edits:
+              p = pathlib.Path(path)
+              text = p.read_text()
+              assert old in text, f"{old!r} not found in {path}"
+              p.write_text(text.replace(old, new))
+              print(f"updated {path}")
+          PY
+          bash -n python/scripts/run_tests.sh
+          grep -rn "pytest>=" python/requirements.txt pyproject.toml python/pyproject.toml sdk/python/pyproject.toml
+      - name: Pin markdown-link-check in the lockfile
+        run: |
+          npm install --save-dev --save-exact --package-lock-only --ignore-scripts markdown-link-check@3.15.0
+          npm audit
+          node -e "const l=require('./package-lock.json');const pkgs=Object.entries(l.packages||{}).filter(([k])=>k);const missing=pkgs.filter(([,v])=>!v.integrity&&!v.link);console.log('packages',pkgs.length,'missing integrity',missing.map(([k])=>k));if(missing.length)process.exit(1)"
+      - name: Commit and push
+        run: |
+          git config user.name "Deonte Watts"
+          git config user.email "284501602+DeontewattsV1@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -s -m "fix(deps): raise pytest floors above PYSEC-2026-1845 and lock markdown-link-check"
+          git push origin HEAD:security/pytest-floor-npm-pinning
