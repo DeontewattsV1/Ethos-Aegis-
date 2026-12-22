@@ -690,6 +690,7 @@ def _spaced_letter_variant(text: str) -> str | None:
     # right-to-left pass, so alternate separator paths are kept
     # (e.g. "a;;;.;h e l l o _ w o r l d") without backtracking.
     best: str | None = None
+    best_len = 0
     token_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_;:-")
     word_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
     separator_chars = frozenset(" .\u00b7\u2022-;")
@@ -731,10 +732,18 @@ def _spaced_letter_variant(text: str) -> str | None:
         decoded = re.sub(r"[ .\u00b7\u2022\-]", "", decoded)
         decoded = decoded.replace("_", " ").replace("\x00", "-")
         decoded = re.sub(r"\s+", " ", decoded).strip()
-        if len(decoded) >= 12 and " " in decoded and (
-            best is None or len(decoded) > len(best)
-        ):
-            best = decoded
+        if len(decoded) >= 12 and " " in decoded and len(decoded) > best_len:
+            best_len = len(decoded)
+            # Also emit overlapping starts inside the first decoded
+            # word, bounded to keyword-length suffixes, so a prefix
+            # token cannot hide a keyword at a word boundary. Each
+            # suffix is truncated, keeping extra output constant.
+            first_word = decoded.split(" ", 1)[0]
+            suffixes = [
+                decoded[cut : cut + 128]
+                for cut in range(max(1, len(first_word) - 24), len(first_word) - 2)
+            ]
+            best = "\n".join([decoded, *suffixes])
         index = end + 1
     return best
 

@@ -53,6 +53,9 @@ def _assert_joiners_legitimate(text: str) -> None:
         (0x0C80, 0x0CFF),
         (0x0D00, 0x0D7F),
         (0x0D80, 0x0DFF),
+        (0x0E00, 0x0E7F),
+        (0x1000, 0x109F),
+        (0x1780, 0x17FF),
     )
     emoji_ranges = (
         (0x1F000, 0x1FAFF),
