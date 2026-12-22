@@ -755,7 +755,7 @@ def _spaced_letter_variant(text: str) -> str | None:
                 decoded[cut : cut + 128]
                 for cut in range(1, min(3, len(first_word) - 2))
                 if first_word[cut:] in keywords
-                and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not"}
+                and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not", "re"}
             ]
             best = "\n".join([decoded, *suffixes])
         index = end + 1
