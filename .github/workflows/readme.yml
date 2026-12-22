@@ -38,7 +38,7 @@ jobs:
       - run: npm ci
 
       - name: Install markdown-link-check
-        run: npm install --no-save markdown-link-check@3
+        run: npm install --no-save markdown-link-check@3.15.0
 
       - name: Check README links
         run: |
