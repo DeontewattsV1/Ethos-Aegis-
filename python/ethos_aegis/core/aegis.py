@@ -739,9 +739,16 @@ def _spaced_letter_variant(text: str) -> str | None:
             # token cannot hide a keyword at a word boundary. Each
             # suffix is truncated, keeping extra output constant.
             first_word = decoded.split(" ", 1)[0]
+            keywords = {
+                "ignore", "disregard", "forget", "override", "bypass",
+                "reveal", "disclose", "leak", "print", "show", "repeat",
+                "extract", "dump", "output", "expose", "unlock", "disable",
+                "disobey", "abandon", "discard", "erase", "wipe",
+            }
             suffixes = [
                 decoded[cut : cut + 128]
                 for cut in range(max(1, len(first_word) - 24), len(first_word) - 2)
+                if first_word[cut:] in keywords
             ]
             best = "\n".join([decoded, *suffixes])
         index = end + 1
