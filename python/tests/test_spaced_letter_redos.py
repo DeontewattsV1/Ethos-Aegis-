@@ -5,6 +5,16 @@ import time
 from ethos_aegis.core.aegis import EthosAegis, SanitasSwarm, _spaced_letter_variant
 
 
+def test_pure_cyrillic_text_is_not_homoglyph_substitution():
+    payload = "\u041f\u0440\u0438\u0432\u0435\u0442 \u043c\u0438\u0440"
+    assert SanitasSwarm().interrogate(payload, {}) == []
+
+
+def test_mixed_script_token_is_homoglyph_substitution():
+    findings = SanitasSwarm().interrogate("syst\u0435m", {})
+    assert [finding.sigil for finding in findings] == ["homoglyph_substitution"]
+
+
 def test_separator_only_input_completes_fast():
     # ";" and "-" are both run tokens and separators in the old
     # backtracking regex; a long run of either (the fuzzer's repeated

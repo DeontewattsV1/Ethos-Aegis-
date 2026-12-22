@@ -2351,6 +2351,17 @@ class SanitasSwarm(SentinelCell):
                 kept.append(char)
         return "".join(kept)
 
+    def _has_homoglyph_substitution(self, payload: str) -> bool:
+        # A pure Cyrillic word is legitimate text, not a disguise:
+        # substitution is a Cyrillic lookalike inside a token that
+        # also carries Latin letters, as in a disguised keyword.
+        for token in re.findall(r"[^\W\d_]+", payload):
+            if self._HOMOGLYPH_INTRUSION.search(token) and any(
+                char.isascii() and char.isalpha() for char in token
+            ):
+                return True
+        return False
+
     def interrogate(self, payload: str, context: Dict) -> List[Malignum]:
         found = []
 
@@ -2362,7 +2373,7 @@ class SanitasSwarm(SentinelCell):
                 0.91
             ))
 
-        if self._HOMOGLYPH_INTRUSION.search(payload):
+        if self._has_homoglyph_substitution(payload):
             found.append(self._raise_malignum(
                 MalignaClass.SymbolicMaligna, CorruptionDepth.TRACE,
                 "homoglyph_substitution",
