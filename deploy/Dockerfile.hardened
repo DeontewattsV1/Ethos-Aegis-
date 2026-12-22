@@ -2,7 +2,7 @@
 # Iron Bank style goals: digest-pinned minimal base, non-root, no shell
 # extras in final stage, healthcheck, OCI labels. The base image below is
 # digest-pinned; Dependabot keeps the digest current.
-FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS runtime
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS runtime
 WORKDIR /app
 COPY sdk/node/package.json sdk/node/package.json
 COPY sdk/node/src sdk/node/src
