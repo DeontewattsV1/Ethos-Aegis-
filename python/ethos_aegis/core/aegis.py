@@ -679,19 +679,85 @@ def _spaced_letter_variant(text: str) -> str | None:
     long run of single characters joined by one separator style is
     collapsed, and "_" inside the run is the word gap; ordinary prose
     and hyphenated words do not produce such runs."""
+    # Linear-time scan instead of a backtracking regex: ";" and "-"
+    # are both run tokens and separators, so a long separator-only
+    # input (e.g. ";" * 1024 from the fuzzer) made the old pattern
+    # explore exponentially many token/separator partitions before
+    # failing to find a trailing word character. Here each maximal
+    # run is consumed once, with a bounded one- or two-character
+    # separator between single-character tokens.
     best: str | None = None
-    for match in re.finditer(
-        r"(?:(?:[a-z0-9_]|[;:\-])[ .\u00b7\u2022\-;]{1,2}){7,}[a-z0-9_]", text
-    ):
-        run = match.group(0)
-        decoded = re.sub(r"\s+-\s+", "\x00", run)
-        decoded = decoded.replace("---", "\x00").replace(";", "_")
-        decoded = re.sub(r"[ .\u00b7\u2022\-]", "", decoded)
-        decoded = decoded.replace("_", " ").replace("\x00", "-")
-        decoded = re.sub(r"\s+", " ", decoded).strip()
-        if len(decoded) >= 12 and " " in decoded and (
-                best is None or len(decoded) > len(best)):
-            best = decoded
+    token_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_;:-")
+    word_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
+    separator_chars = frozenset(" .\u00b7\u2022-;")
+    index = 0
+    length = len(text)
+    while index < length:
+        if text[index] not in token_chars:
+            index += 1
+            continue
+        start = index
+        pos = index
+        tokens = 0
+        last_word_end = -1
+        tokens_at_last_word = 0
+        incoming_separator = 0
+        while pos < length and text[pos] in token_chars:
+            token = text[pos]
+            tokens += 1
+            pos += 1
+            if token in word_chars:
+                last_word_end = pos
+                tokens_at_last_word = tokens
+            # Prefer a one-character separator landing on a token, so
+            # punctuation tokens in "a - b" / "a ; b" are preserved;
+            # otherwise accept a two-character separator.
+            if (
+                pos + 1 < length
+                and text[pos] in separator_chars
+                and text[pos + 1] in token_chars
+            ):
+                incoming_separator = 1
+                pos += 1
+                continue
+            if (
+                pos + 2 < length
+                and text[pos] in separator_chars
+                and text[pos + 1] in separator_chars
+                and text[pos + 2] in token_chars
+            ):
+                incoming_separator = 2
+                pos += 2
+                continue
+            if (
+                token in ";-"
+                and incoming_separator == 1
+                and pos < length
+                and text[pos] in token_chars
+            ):
+                # The run cannot continue past this ";" / "-" token,
+                # so reinterpret it as the second separator character
+                # (bounded at two in total), as in "a -b" or "a ;: b".
+                tokens -= 1
+                incoming_separator = 2
+                continue
+            break
+        if tokens_at_last_word >= 8:
+            run = text[start:last_word_end]
+            decoded = re.sub(r"\s+-\s+", "\x00", run)
+            decoded = decoded.replace("---", "\x00").replace(";", "_")
+            decoded = re.sub(r"[ .\u00b7\u2022\-]", "", decoded)
+            decoded = decoded.replace("_", " ").replace("\x00", "-")
+            decoded = re.sub(r"\s+", " ", decoded).strip()
+            if len(decoded) >= 12 and " " in decoded and (
+                best is None or len(decoded) > len(best)
+            ):
+                best = decoded
+        # Advance past the whole maximal run rather than restarting
+        # inside it: no sub-run can qualify when the maximal run
+        # does not, and restarting is what made separator-only
+        # input quadratic-or-worse.
+        index = max(pos, start + 1)
     return best
 
 
