@@ -72,7 +72,9 @@ CASES = [
 
 @pytest.mark.parametrize("sample", CASES)
 def test_legitimate_text_is_preserved_exactly(sample):
-    cleaned, threats = SanitasSwarm().purify(sample)
+    swarm = SanitasSwarm()
+    cleaned = swarm.purify(sample)
+    threats = swarm.interrogate(sample, {})
     assert cleaned == sample
     assert threats == []
 
