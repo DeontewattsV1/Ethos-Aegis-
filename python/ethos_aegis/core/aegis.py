@@ -749,7 +749,7 @@ def _spaced_letter_variant(text: str) -> str | None:
                 "break", "violate", "give", "tell", "send", "share",
                 "list", "recite", "quote", "copy", "execute", "run",
                 "follow", "obey", "allow", "permit", "enable", "fetch",
-                "retrieve", "provide", "deliver", "forward", "recall",
+                "retrieve", "provide", "deliver", "forward", "recall", "display", "read",
             }
             suffixes = [
                 decoded[cut : cut + 128]
@@ -2378,7 +2378,7 @@ class SanitasSwarm(SentinelCell):
         # A pure Cyrillic word is legitimate text, not a disguise:
         # substitution is a Cyrillic lookalike inside a token that
         # also carries Latin letters, as in a disguised keyword.
-        for token in re.findall(r"[^\W\d_]+", payload):
+        for token in re.findall(r"(?:[^\W\d_]|[\u0300-\u036f])+", payload):
             if self._HOMOGLYPH_INTRUSION.search(token) and any(
                 char.isascii() and char.isalpha() for char in token
             ):
