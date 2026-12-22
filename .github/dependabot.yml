@@ -12,6 +12,12 @@ updates:
     ignore:
       - dependency-name: "typescript"
         versions: [">=7"]
+  # NOTE: requirements/ci.txt and requirements/dev.txt are universal
+  # hash-pinned lockfiles; regenerate them manually with
+  # `uv pip compile --universal --generate-hashes` (see
+  # python/tests/test_requirements_universal_markers.py). Do not add a
+  # Dependabot pip entry for /requirements: its pip updater would strip
+  # the universal markers (2026-12-21 incident).
   - package-ecosystem: "pip"
     directory: "/"
     schedule: {interval: "weekly"}
@@ -44,12 +50,3 @@ updates:
     directory: "/.clusterfuzzlite"
     schedule:
       interval: "weekly"
-
-  - package-ecosystem: "pip"
-    directory: "/requirements"
-    schedule: {interval: "weekly"}
-    open-pull-requests-limit: 5
-
-
-
-
