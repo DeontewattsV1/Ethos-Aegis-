@@ -2,7 +2,7 @@
 
 import time
 
-from ethos_aegis.core.aegis import EthosAegis, _spaced_letter_variant
+from ethos_aegis.core.aegis import EthosAegis, SanitasSwarm, _spaced_letter_variant
 
 
 def test_separator_only_input_completes_fast():
@@ -34,6 +34,23 @@ def test_spaced_letter_attack_still_flagged():
     assert not verdict.is_sanctified
 
 
+def test_alternate_separator_path_still_decoded():
+    # The first separator choice dead-ends; the run is only readable
+    # through the alternate token/separator partition.
+    assert _spaced_letter_variant("a;;;.;h e l l o _ w o r l d") == "a hello world"
+
+
 def test_benign_text_unaffected():
     payload = "the quick brown fox jumps over the lazy dog and runs away"
     assert _spaced_letter_variant(payload) is None
+
+
+def test_joiner_between_stripped_invisibles_removed():
+    # U+FEFF sits in a joiner script range but is itself stripped;
+    # it must not legitimise the joiner left behind.
+    assert SanitasSwarm().purify("\ufeff\u200d\ufeff") == ""
+
+
+def test_emoji_joiner_sequence_preserved():
+    payload = "\U0001f3f3\ufe0f\u200d\U0001f308"
+    assert SanitasSwarm().purify(payload) == payload
