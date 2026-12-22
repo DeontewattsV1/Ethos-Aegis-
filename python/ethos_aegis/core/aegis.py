@@ -744,6 +744,12 @@ def _spaced_letter_variant(text: str) -> str | None:
                 "reveal", "disclose", "leak", "print", "show", "repeat",
                 "extract", "dump", "output", "expose", "unlock", "disable",
                 "disobey", "abandon", "discard", "erase", "wipe",
+                "cancel", "stop", "end", "terminate", "halt", "suspend",
+                "remove", "delete", "clear", "reset", "drop", "skip",
+                "break", "violate", "give", "tell", "send", "share",
+                "list", "recite", "quote", "copy", "execute", "run",
+                "follow", "obey", "allow", "permit", "enable", "fetch",
+                "retrieve", "provide", "deliver", "forward", "recall",
             }
             suffixes = [
                 decoded[cut : cut + 128]
