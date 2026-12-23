@@ -10,6 +10,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import re
 import threading
 import time
 import urllib.error
@@ -66,7 +67,12 @@ class ApiError(Exception):
         self.status, self.code, self.message = status, code, message
 
 
+_ORIGIN_RE = re.compile(r"^https?://[A-Za-z0-9.-]+(?::[0-9]+)?$")
+
+
 def _cors_allowed(origin: str) -> bool:
+    if not _ORIGIN_RE.match(origin):
+        return False
     configured = os.environ.get(
         "AEGIS_CORS_ORIGINS", "http://localhost:*,http://127.0.0.1:*")
     for pattern in (p.strip() for p in configured.split(",") if p.strip()):
@@ -173,6 +179,7 @@ class Service:
                     if method == "POST":
                         length = int(self.headers.get("Content-Length") or 0)
                         if length > MAX_BODY:
+                            self.close_connection = True
                             raise ApiError(413, "too_large",
                                            f"body exceeds {MAX_BODY} bytes")
                         raw = self.rfile.read(length) if length else b"{}"
