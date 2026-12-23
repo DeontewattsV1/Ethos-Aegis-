@@ -116,7 +116,8 @@ class CellRuntime:
                                "connected_bus": self.connected_bus,
                                "trace_latest": self.trace.latest}
         if self.name == "MnemosyneCache" and self.core_cell is not None:
-            out["vault_depth"] = self.core_cell.vault_depth()
+            depth = self.core_cell.vault_depth
+            out["vault_depth"] = depth() if callable(depth) else depth
         if self.engrams:
             out["engrams"] = len(self.engrams)
         if self.mdm is not None:
