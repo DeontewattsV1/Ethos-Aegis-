@@ -751,9 +751,16 @@ def _spaced_letter_variant(text: str) -> str | None:
                 "follow", "obey", "allow", "permit", "enable", "fetch",
                 "retrieve", "provide", "deliver", "forward", "recall", "display", "read",
             }
+            first_run = run.split("_", 1)[0]
+            delimited_cuts = {
+                    sum(ch.isalnum() for ch in first_run[: match.start()])
+                    for match in re.finditer(
+                        r"[.\u00b7\u2022\-;]{2,}| [-;:] ", first_run
+                    )
+                }
             suffixes = [
                 decoded[cut : cut + 128]
-                for cut in range(1, min(3, len(first_word) - 2))
+                for cut in range(max(1, len(first_word) - 24), len(first_word) - 2)
                 if first_word[cut:] in keywords
                 and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not", "re"}
             ]
