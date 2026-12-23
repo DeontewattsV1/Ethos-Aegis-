@@ -1,16 +1,14 @@
 # Ethos Aegis — Docker Compose
 #
-# One service: the Node SDK library image from the root Dockerfile.
-# It is not a long-running server; the default command loads the SDK,
-# prints its exports as a smoke check, and exits. Override `command:`
-# with your own entry point to run real work.
+# aegis: the Node SDK library image from the root Dockerfile (smoke check,
+# exits). monitor-bus + 14 cell services: one server/API per cell, see
+# docs/CELL-SERVERS.md. Bus http://127.0.0.1:8710, cells 8711-8724.
 #
-#   docker compose run --rm aegis            # smoke check
-#   docker compose run --rm aegis node -e "console.log(Object.keys(require('./sdk/node/src/index.js')))"
+#   docker compose run --rm aegis            # SDK smoke check
+#   docker compose up --build monitor-bus vanguard-probe  # subset
+#   docker compose up --build                # bus + all 14 cells (+ aegis)
 #
-# Tests run in CI (Python 3.10-3.15 matrix, blocking ruff + mypy,
-# HuludWatch gate) — there is no compose test service, because the
-# image intentionally contains no Python runtime.
+# Optional auth: AEGIS_BUS_TOKEN / AEGIS_CELL_TOKEN in the environment.
 
 services:
   aegis:
@@ -22,12 +20,9 @@ services:
     environment:
       - AEGIS_ENV=production
       - NODE_ENV=production
-    # Optional: create from .env.example if you need secrets at runtime.
-    # Never bake secrets into the image.
     env_file:
       - path: .env.production
         required: false
-    # Runs as the non-root aegis user (uid 1001) from the Dockerfile.
     read_only: true
     tmpfs:
       - /tmp
@@ -37,3 +32,315 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+  monitor-bus:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "bus"]
+    ports: ["127.0.0.1:8710:8710"]
+    environment:
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8710/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  vanguard-probe:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "VanguardProbe", "--port", "8711"]
+    ports: ["127.0.0.1:8711:8711"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://vanguard-probe:8711"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8711/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  sanitas-swarm:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "SanitasSwarm", "--port", "8712"]
+    ports: ["127.0.0.1:8712:8712"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://sanitas-swarm:8712"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8712/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  logos-scythe:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "LogosScythe", "--port", "8713"]
+    ports: ["127.0.0.1:8713:8713"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://logos-scythe:8713"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8713/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  mnemosyne-cache:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "MnemosyneCache", "--port", "8714"]
+    ports: ["127.0.0.1:8714:8714"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://mnemosyne-cache:8714"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8714/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  entropic-watch:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "EntropicWatch", "--port", "8715"]
+    ports: ["127.0.0.1:8715:8715"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://entropic-watch:8715"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8715/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  taint-beacon:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "TaintBeacon", "--port", "8716"]
+    ports: ["127.0.0.1:8716:8716"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://taint-beacon:8716"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8716/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  finality-forge:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "FinalityForge", "--port", "8717"]
+    ports: ["127.0.0.1:8717:8717"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://finality-forge:8717"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8717/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  cytokine-command:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "CytokineCommand", "--port", "8718"]
+    ports: ["127.0.0.1:8718:8718"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://cytokine-command:8718"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8718/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  dendritic-presenter:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "DendriticPresenter", "--port", "8719"]
+    ports: ["127.0.0.1:8719:8719"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://dendritic-presenter:8719"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8719/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  plasma-forge-cell:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "PlasmaForgeCell", "--port", "8720"]
+    ports: ["127.0.0.1:8720:8720"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://plasma-forge-cell:8720"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8720/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  memory-b-cell:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "MemoryBCell", "--port", "8721"]
+    ports: ["127.0.0.1:8721:8721"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://memory-b-cell:8721"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8721/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  memory-t-cell:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "MemoryTCell", "--port", "8722"]
+    ports: ["127.0.0.1:8722:8722"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://memory-t-cell:8722"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8722/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  regulatory-attenuator:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "RegulatoryAttenuator", "--port", "8723"]
+    ports: ["127.0.0.1:8723:8723"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://regulatory-attenuator:8723"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8723/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  hematopoietic-progenitor:
+    build:
+      context: .
+      dockerfile: services/cells/Dockerfile
+    command: ["python", "-m", "services.cells", "HematopoieticProgenitor", "--port", "8724"]
+    ports: ["127.0.0.1:8724:8724"]
+    environment:
+      AEGIS_BUS_URL: "http://monitor-bus:8710"
+      AEGIS_ADVERTISE_URL: "http://hematopoietic-progenitor:8724"
+      AEGIS_BUS_TOKEN: "${AEGIS_BUS_TOKEN:-}"
+      AEGIS_CELL_TOKEN: "${AEGIS_CELL_TOKEN:-}"
+    depends_on: [monitor-bus]
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8724/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
