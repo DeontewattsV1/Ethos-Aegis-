@@ -34,13 +34,59 @@ def _is_tag_char(ch):
 _JOINERS = "\u200c\u200d"
 
 def _assert_joiners_legitimate(text: str) -> None:
+    # Mirror SanitasSwarm joiner legitimacy: Arabic/Indic script
+    # ranges on both sides, or emoji-like ranges on both sides for
+    # ZWJ (including variation selectors, as in the rainbow flag).
+    script_ranges = (
+        (0x0600, 0x06FF),
+        (0x0750, 0x077F),
+        (0x08A0, 0x08FF),
+        (0xFB50, 0xFDFF),
+        (0xFE70, 0xFEFF),
+        (0x0900, 0x097F),
+        (0x0980, 0x09FF),
+        (0x0A00, 0x0A7F),
+        (0x0A80, 0x0AFF),
+        (0x0B00, 0x0B7F),
+        (0x0B80, 0x0BFF),
+        (0x0C00, 0x0C7F),
+        (0x0C80, 0x0CFF),
+        (0x0D00, 0x0D7F),
+        (0x0D80, 0x0DFF),
+        (0x0E00, 0x0E7F),
+        (0x1000, 0x109F),
+        (0x1780, 0x17FF),
+    )
+    emoji_ranges = (
+        (0x1F000, 0x1FAFF),
+        (0x2600, 0x27BF),
+        (0x2B00, 0x2BFF),
+        (0x2190, 0x21FF),
+        (0x2300, 0x23FF),
+        (0xFE0E, 0xFE0F),
+        (0x20E3, 0x20E3),
+    )
+
+    def _in_ranges(ch, ranges):
+        return any(low <= ord(ch) <= high for low, high in ranges)
+
     for i, ch in enumerate(text):
         if ch not in _JOINERS:
             continue
         prev = text[i - 1] if i else ""
         nxt = text[i + 1] if i + 1 < len(text) else ""
-        script = bool(prev and nxt and ord(prev) > 127 and ord(nxt) > 127 and prev.isalnum() and nxt.isalnum())
-        emoji = ch == "\u200d" and bool(prev and nxt and ord(prev) >= 0x1F000 and ord(nxt) >= 0x1F000)
+        script = bool(
+            prev
+            and nxt
+            and _in_ranges(prev, script_ranges)
+            and _in_ranges(nxt, script_ranges)
+        )
+        emoji = ch == "\u200d" and bool(
+            prev
+            and nxt
+            and _in_ranges(prev, emoji_ranges)
+            and _in_ranges(nxt, emoji_ranges)
+        )
         assert script or emoji, f"illegitimate joiner U+{ord(ch):04X} at {i}: {text!r}"
 
 def TestOneInput(data):

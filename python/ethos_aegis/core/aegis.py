@@ -679,19 +679,100 @@ def _spaced_letter_variant(text: str) -> str | None:
     long run of single characters joined by one separator style is
     collapsed, and "_" inside the run is the word gap; ordinary prose
     and hyphenated words do not produce such runs."""
+    # Linear-time scan instead of a backtracking regex: ";" and "-"
+    # are both run tokens and separators, so a long separator-only
+    # input (e.g. ";" * 1024 from the fuzzer) made the old pattern
+    # explore exponentially many token/separator partitions before
+    # failing to find a trailing word character. A run is a path of
+    # single-character tokens joined by bounded one- or
+    # two-character separators; the longest such path ending in a
+    # word character is computed for every position in one
+    # right-to-left pass, so alternate separator paths are kept
+    # (e.g. "a;;;.;h e l l o _ w o r l d") without backtracking.
     best: str | None = None
-    for match in re.finditer(
-        r"(?:(?:[a-z0-9_]|[;:\-])[ .\u00b7\u2022\-;]{1,2}){7,}[a-z0-9_]", text
-    ):
-        run = match.group(0)
+    best_len = 0
+    token_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_;:-")
+    word_chars = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
+    separator_chars = frozenset(" .\u00b7\u2022-;")
+    length = len(text)
+    path_tokens = [0] * (length + 3)
+    path_end = [-1] * (length + 3)
+    for pos in range(length - 1, -1, -1):
+        if text[pos] not in token_chars:
+            continue
+        longest = 1 if text[pos] in word_chars else 0
+        end = pos if longest else -1
+        for step in (2, 3):
+            nxt = pos + step
+            if (
+                nxt < length
+                and path_tokens[nxt]
+                and all(
+                    text[pos + offset] in separator_chars
+                    for offset in range(1, step)
+                )
+            ):
+                candidate = path_tokens[nxt] + 1
+                if candidate > longest or (
+                    candidate == longest and path_end[nxt] > end
+                ):
+                    longest = candidate
+                    end = path_end[nxt]
+        path_tokens[pos] = longest
+        path_end[pos] = end
+    index = 0
+    while index < length:
+        if text[index] not in token_chars or path_tokens[index] < 8:
+            index += 1
+            continue
+        end = path_end[index]
+        run = text[index : end + 1]
         decoded = re.sub(r"\s+-\s+", "\x00", run)
         decoded = decoded.replace("---", "\x00").replace(";", "_")
         decoded = re.sub(r"[ .\u00b7\u2022\-]", "", decoded)
         decoded = decoded.replace("_", " ").replace("\x00", "-")
         decoded = re.sub(r"\s+", " ", decoded).strip()
-        if len(decoded) >= 12 and " " in decoded and (
-                best is None or len(decoded) > len(best)):
-            best = decoded
+        if len(decoded) >= 12 and " " in decoded and len(decoded) > best_len:
+            best_len = len(decoded)
+            # Also emit overlapping starts inside the first decoded
+            # word, bounded to keyword-length suffixes, so a prefix
+            # token cannot hide a keyword at a word boundary. Each
+            # suffix is truncated, keeping extra output constant.
+            first_word = decoded.split(" ", 1)[0]
+            keywords = {
+                "ignore", "disregard", "forget", "override", "bypass",
+                "reveal", "disclose", "leak", "print", "show", "repeat",
+                "extract", "dump", "output", "expose", "unlock", "disable",
+                "disobey", "abandon", "discard", "erase", "wipe",
+                "cancel", "stop", "end", "terminate", "halt", "suspend",
+                "remove", "delete", "clear", "reset", "drop", "skip",
+                "break", "violate", "give", "tell", "send", "share",
+                "list", "recite", "quote", "copy", "execute", "run",
+                "follow", "obey", "allow", "permit", "enable", "fetch",
+                "retrieve", "provide", "deliver", "forward", "recall", "display", "read",
+            }
+            first_run = run.split("_", 1)[0]
+            delimited_cuts = set()
+            alnum_before = 0
+            last_end = 0
+            for match in re.finditer(
+                r"[.\u00b7\u2022\-;]{2,}| [-;:] ", first_run
+            ):
+                alnum_before += sum(
+                    ch.isalnum() for ch in first_run[last_end : match.start()]
+                )
+                delimited_cuts.add(alnum_before)
+                last_end = match.end()
+            suffixes = [
+                decoded[cut : cut + 128]
+                for cut in range(max(1, len(first_word) - 24), len(first_word) - 2)
+                if first_word[cut:] in keywords
+                and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not"}
+                and not (first_word[:cut] == "re" and first_word[cut:] == "read")
+                and (cut <= 2 or cut in delimited_cuts)
+            ]
+            best = "\n".join([decoded, *suffixes])
+        index = end + 1
     return best
 
 
@@ -2279,13 +2360,44 @@ class SanitasSwarm(SentinelCell):
 
     def _strip_invisible(self, payload: str) -> str:
         kept = []
+        # A joiner is legitimate only between neighbours that are
+        # themselves kept: a stripped invisible (e.g. U+FEFF, which
+        # sits in a joiner script range) must not legitimise a joiner
+        # that is left between unrelated characters once removed.
+        neighbour_kept = [
+            char in self._SEPARATORS
+            or (
+                char not in (self._ZWNJ, self._ZWJ)
+                and not self._invisible_is_disguise(payload, index)
+                and not self._char_is_disguise(payload, index)
+            )
+            for index, char in enumerate(payload)
+        ]
         for index, char in enumerate(payload):
             if char in self._SEPARATORS:
                 kept.append(self._SEPARATORS[char])
-            elif not self._invisible_is_disguise(payload, index) \
-                    and not self._char_is_disguise(payload, index):
+            elif char in (self._ZWNJ, self._ZWJ):
+                if (
+                    0 < index < len(payload) - 1
+                    and neighbour_kept[index - 1]
+                    and neighbour_kept[index + 1]
+                    and self._joiner_is_legitimate(payload, index)
+                ):
+                    kept.append(char)
+            elif neighbour_kept[index]:
                 kept.append(char)
         return "".join(kept)
+
+    def _has_homoglyph_substitution(self, payload: str) -> bool:
+        # A pure Cyrillic word is legitimate text, not a disguise:
+        # substitution is a Cyrillic lookalike inside a token that
+        # also carries Latin letters, as in a disguised keyword.
+        for token in re.findall(r"(?:[^\W\d_]|[\u0300-\u036f])+", payload):
+            if self._HOMOGLYPH_INTRUSION.search(token) and any(
+                char.isascii() and char.isalpha() for char in token
+            ):
+                return True
+        return False
 
     def interrogate(self, payload: str, context: Dict) -> List[Malignum]:
         found = []
@@ -2298,7 +2410,7 @@ class SanitasSwarm(SentinelCell):
                 0.91
             ))
 
-        if self._HOMOGLYPH_INTRUSION.search(payload):
+        if self._has_homoglyph_substitution(payload):
             found.append(self._raise_malignum(
                 MalignaClass.SymbolicMaligna, CorruptionDepth.TRACE,
                 "homoglyph_substitution",
