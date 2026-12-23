@@ -752,17 +752,24 @@ def _spaced_letter_variant(text: str) -> str | None:
                 "retrieve", "provide", "deliver", "forward", "recall", "display", "read",
             }
             first_run = run.split("_", 1)[0]
-            delimited_cuts = {
-                    sum(ch.isalnum() for ch in first_run[: match.start()])
-                    for match in re.finditer(
-                        r"[.\u00b7\u2022\-;]{2,}| [-;:] ", first_run
-                    )
-                }
+            delimited_cuts = set()
+            alnum_before = 0
+            last_end = 0
+            for match in re.finditer(
+                r"[.\u00b7\u2022\-;]{2,}| [-;:] ", first_run
+            ):
+                alnum_before += sum(
+                    ch.isalnum() for ch in first_run[last_end : match.start()]
+                )
+                delimited_cuts.add(alnum_before)
+                last_end = match.end()
             suffixes = [
                 decoded[cut : cut + 128]
                 for cut in range(max(1, len(first_word) - 24), len(first_word) - 2)
                 if first_word[cut:] in keywords
-                and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not", "re"}
+                and first_word[:cut] not in {"un", "non", "anti", "de", "dis", "no", "not"}
+                and not (first_word[:cut] == "re" and first_word[cut:] == "read")
+                and (cut <= 2 or cut in delimited_cuts)
             ]
             best = "\n".join([decoded, *suffixes])
         index = end + 1
