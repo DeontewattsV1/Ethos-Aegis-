@@ -256,7 +256,27 @@ The full component-by-component table, including each SDK and the commercial pat
 
 The governance engine installs separately (`python -m pip install -e .` from the root). The two distributions are deliberately separated so neither can overwrite the other's name.
 
-There's also an **AEGIS-750** in development — the immune architecture reimagined as a patient monitor for AI systems, every cell a vital sign. It doesn't have a public demo yet; when it does, it will be linked here, not teased.
+### AEGIS-750 motion-agent monitor
+
+[`monitor.html`](monitor.html) is the immune architecture as a patient monitor for AI systems: paste a payload (or pick a scenario) and an agent loop — perceive → plan → act → reflect → recurse — mobilizes the 14 cells on a scrubbable motion timeline, with per-cell inspector, unified trace, and GIF / PNG / JSON export.
+
+What each claim is:
+
+| Claim | Label |
+|---|---|
+| With no server reachable, the page runs an **in-page JavaScript simulation** that mirrors the Python architecture and says so in its mode pill. | simulated |
+| With the cell servers running, verdicts, coverage, traces, quarantine and antibody memory come from the real Python logic over HTTP. | measured (local) |
+| Disconnecting or quarantining FinalityForge yields `INDETERMINATE` at 0% confidence; repeat of the same attack payload is recalled by MnemosyneCache at 0.87. | measured (local) — see [`tests/aegis-750-monitor.test.ts`](tests/aegis-750-monitor.test.ts), [`python/tests/test_cell_servers.py`](python/tests/test_cell_servers.py) |
+| Accuracy or false-positive rates on held-out data. | not claimed |
+
+Live mode, two commands:
+
+```bash
+python -m services.cells.run_all          # or: docker compose up --build
+python -m http.server 8700                # then open http://127.0.0.1:8700/monitor.html and Connect to http://127.0.0.1:8710
+```
+
+By default the servers only accept localhost origins (CORS, configurable via `AEGIS_CORS_ORIGINS`), so serve the monitor from localhost for live mode; the hosted page stays in simulation mode. Details: [`docs/CELL-SERVERS.md`](docs/CELL-SERVERS.md).
 
 ## Honest status
 

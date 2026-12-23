@@ -30,6 +30,16 @@ the last tag.
 
 ### Added
 
+- **AEGIS-750 motion-agent monitor (`monitor.html`).** Fourteen cell
+  modules on a monitor bus, scrubbable motion timeline, per-cell
+  inspector and trace, GIF / PNG / JSON export. Runs as a labeled
+  in-page simulation without servers; with `services.cells.run_all` it
+  drives the real Python cells (verdict, coverage, quarantine, antibody
+  memory). Solo visuals now load from `docs/visuals/cells/`.
+- Cell servers: `/evaluate` returns `alarm`, `resonance`,
+  `resonance_key` and per-cell `action`; `/connect` defaults to the
+  cell's advertised URL.
+
 - **Threat taxonomy.** `docs/threat-taxonomy.md` expands all seven
   `MalignaClass` values (including `NaturalMaligna`) with the biological
   parallel, the digital manifestation, an inert synthetic example, the cell
