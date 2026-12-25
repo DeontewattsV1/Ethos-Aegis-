@@ -173,9 +173,27 @@ class MonitorBus:
                               **forge_verdict(findings)}
         severity = max((f["severity"] for f in findings),
                        key=lambda s: SEVERITY_RANK.get(s, 0), default="VOID")
+        alarm = bool(grave and "TaintBeacon" in active)
+        resonance_hits = [
+            float(f.get("confidence", 0.0))
+            for f in findings
+            if f.get("kind") == "antibody_resonance"
+        ]
+        resonance = round(max(resonance_hits, default=0.0), 3)
+        resonance_key = next(
+            (
+                f["resonance_key"]
+                for f in findings
+                if f.get("kind") == "antibody_resonance" and f.get("resonance_key")
+            ),
+            next((f["resonance_key"] for f in findings if f.get("resonance_key")), None),
+        )
         self.trace.emit("verdict", verdict)
         return {
             "verdict": verdict, "severity": severity,
+            "alarm": alarm,
+            "resonance": resonance,
+            "resonance_key": resonance_key,
             "is_sanctified": verdict == "SANCTIFIED",
             "cleared_is_not_tool_permission": True,
             "findings": findings, "per_cell": per_cell,

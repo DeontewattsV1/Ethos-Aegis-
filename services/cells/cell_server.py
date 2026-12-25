@@ -48,8 +48,12 @@ def make_cell_service(name: str) -> tuple[Service, CellRuntime]:
 
     def connect(body, query):
         bus_url = str(body.get("bus_url") or os.environ.get("AEGIS_BUS_URL", ""))
-        advertise = str(body.get("advertise_url")
-                        or os.environ.get("AEGIS_ADVERTISE_URL", ""))
+        advertise = str(
+            body.get("advertise_url")
+            or os.environ.get("AEGIS_ADVERTISE_URL", "")
+            or runtime.default_advertise_url
+            or (f"http://127.0.0.1:{CELL_PORTS[name]}" if bus_url else "")
+        )
         if not bus_url or not advertise:
             raise ApiError(400, "bad_connect",
                            "bus_url and advertise_url are required")
@@ -130,6 +134,7 @@ def main(argv: list[str] | None = None) -> None:
     service, runtime = make_cell_service(args.cell)
     advertise = os.environ.get("AEGIS_ADVERTISE_URL",
                                f"http://127.0.0.1:{port}")
+    runtime.default_advertise_url = advertise
     threading.Thread(target=_self_register, args=(runtime, advertise),
                      daemon=True).start()
     print(f"{args.cell} listening on http://{args.host}:{port}", flush=True)
