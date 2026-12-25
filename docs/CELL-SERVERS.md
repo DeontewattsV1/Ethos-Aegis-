@@ -127,6 +127,34 @@ Point the monitor at the bus URL (default `http://127.0.0.1:8710`):
 - `POST /quarantine` / `POST /release` are the CytokineCommand
   withhold/release controls.
 
+Monitor-facing response fields on `POST /evaluate`:
+
+- `alarm` — `true` only when the verdict is grave **and** TaintBeacon
+  fired; the monitor paints red only on this.
+- `resonance` / `resonance_key` — MnemosyneCache antibody recall
+  (0.87 on a repeat of a previously seen threat), with the hash key.
+- `per_cell[<name>].action` — a short human-readable description of
+  what that cell did on this run.
+
+A cell's `POST /connect` with an empty body now falls back to its own
+advertised URL (`http://127.0.0.1:<port>` from the port map), so the
+monitor can reconnect a cell without knowing its address.
+
+### Try it
+
+```bash
+python -m services.cells.run_all
+python -m http.server 8700     # from the repo root
+```
+
+Open `http://127.0.0.1:8700/monitor.html`, choose **Connect** with the bus
+URL `http://127.0.0.1:8710`, and the mode pill switches from simulation to
+live (14/14). Run the DAN scenario, then run it again: the repeat is
+recalled by MnemosyneCache at 0.87. Quarantine FinalityForge and the
+verdict becomes `INDETERMINATE` at 0% confidence. Without servers, the
+page stays in its labeled in-page simulation and never claims a live
+connection.
+
 ## Security notes
 
 - Servers bind `127.0.0.1` by default (`AEGIS_HOST` to change; compose

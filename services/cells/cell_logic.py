@@ -82,6 +82,7 @@ class CellRuntime:
         self.lock = threading.Lock()
         self.runs = 0
         self.connected_bus: str | None = None
+        self.default_advertise_url: str | None = None
         self.core_cell = _CORE_CELLS[name]() if name in _CORE_CELLS else None
         self.mdm = CytokineCommandMDM() if name == "CytokineCommand" else None
         self.engrams: dict[str, str] = {}
@@ -168,9 +169,35 @@ class CellRuntime:
                            key=lambda s: SEVERITY_RANK.get(s, 0), default="VOID")
             if self.name == "FinalityForge":
                 severity = extra.get("verdict", severity)
+            if self.mdm is not None:
+                q_count = len(extra.get("quarantined", []))
+                action = f"MDM control plane checked ({q_count} quarantined; withhold-only)"
+            elif self.name == "FinalityForge":
+                action = (
+                    f"Forged {severity} over {extra.get('distinct_findings', 0)} "
+                    f"distinct finding(s) ({extra.get('grave', 0)} GRAVE, "
+                    f"{extra.get('condemned', 0)} CONDEMNED)"
+                )
+            elif self.name == "SanitasSwarm":
+                pure = extra.get("purified_payload", payload)
+                action = (
+                    f"Purified payload ({len(payload)} -> {len(pure)} chars); "
+                    f"{len(findings)} disguise finding(s)"
+                )
+            elif self.name == "MnemosyneCache" and any(
+                f.get("kind") == "antibody_resonance" for f in findings
+            ):
+                action = f"Antibody resonance recognized at 0.87 ({len(findings)} memory hit(s))"
+            elif self.core_cell is not None:
+                action = (
+                    f"Interrogated {len(payload)} chars -> {len(findings)} finding(s)"
+                    + (f" (max {severity})" if findings else " (clean)")
+                )
+            else:
+                action = f"Immunization pass -> {extra.get('result', 'standby')}"
             self.trace.emit("output", f"severity {severity}", run=run_id)
             return {"cell": self.name, "run": run_id, "findings": findings,
-                    "severity": severity,
+                    "severity": severity, "action": action,
                     "timing_ms": round((time.perf_counter() - started) * 1000, 3),
                     "trace": self.trace.since(self.trace.latest - 3), **extra}
 

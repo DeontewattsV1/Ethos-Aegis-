@@ -57,10 +57,11 @@ def main(argv: list[str] | None = None) -> int:
         _serve(bus_service, args.host, args.bus_port)
         for name in CELL_ORDER:
             service, runtime = make_cell_service(name)
+            cell_url = f"http://{args.host}:{CELL_PORTS[name]}"
+            runtime.default_advertise_url = cell_url
             _serve(service, args.host, CELL_PORTS[name])
             status, _ = http_json("POST", bus_url + "/register",
-                                  {"cell": name,
-                                   "url": f"http://{args.host}:{CELL_PORTS[name]}"},
+                                  {"cell": name, "url": cell_url},
                                   token=os.environ.get("AEGIS_BUS_TOKEN", ""))
             if status == 200:
                 runtime.connected_bus = bus_url
