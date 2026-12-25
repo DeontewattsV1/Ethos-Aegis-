@@ -412,7 +412,20 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "verdict": {"type": "string"},
+                    "severity": {"type": "string"},
+                    "alarm": {"type": "boolean"},
+                    "resonance": {"type": "number"},
+                    "resonance_key": {"type": ["string", "null"]},
+                    "is_sanctified": {"type": "boolean"},
+                    "cleared_is_not_tool_permission": {"type": "boolean"},
+                    "findings": {"type": "array"},
+                    "per_cell": {"type": "object"},
+                    "coverage": {"type": "object"},
+                    "timing_ms": {"type": "number"}
+                  }
                 }
               }
             }
