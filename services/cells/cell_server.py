@@ -48,15 +48,20 @@ def make_cell_service(name: str) -> tuple[Service, CellRuntime]:
 
     def connect(body, query):
         bus_url = str(body.get("bus_url") or os.environ.get("AEGIS_BUS_URL", ""))
+        # Never guess a canonical port: this service may be bound to any
+        # host/port. Only an explicitly supplied, env-configured, or
+        # bind-populated advertise URL is registered with the bus.
         advertise = str(
             body.get("advertise_url")
             or os.environ.get("AEGIS_ADVERTISE_URL", "")
             or runtime.default_advertise_url
-            or (f"http://127.0.0.1:{CELL_PORTS[name]}" if bus_url else "")
+            or ""
         )
         if not bus_url or not advertise:
             raise ApiError(400, "bad_connect",
-                           "bus_url and advertise_url are required")
+                           "bus_url and advertise_url are required "
+                           "(advertise_url may come from AEGIS_ADVERTISE_URL "
+                           "or the actual bind address)")
         status, result = http_json(
             "POST", bus_url.rstrip("/") + "/register",
             {"cell": name, "url": advertise},

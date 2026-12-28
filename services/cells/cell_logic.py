@@ -187,7 +187,13 @@ class CellRuntime:
             elif self.name == "MnemosyneCache" and any(
                 f.get("kind") == "antibody_resonance" for f in findings
             ):
-                action = f"Antibody resonance recognized at 0.87 ({len(findings)} memory hit(s))"
+                hits = [f for f in findings
+                        if f.get("kind") == "antibody_resonance"]
+                best = max(float(f.get("confidence", 0.0)) for f in hits)
+                label = (" (fixed assigned score on exact engram match)"
+                         if best == 0.87 else "")
+                action = (f"Antibody resonance recognized at {best:.2f}{label} "
+                          f"({len(hits)} memory hit(s))")
             elif self.core_cell is not None:
                 action = (
                     f"Interrogated {len(payload)} chars -> {len(findings)} finding(s)"

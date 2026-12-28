@@ -9,6 +9,20 @@ the last tag.
 
 ## Unreleased
 
+### Fixed
+
+- **AEGIS-750 monitor honesty fixes.** Quarantine/release and connect
+  changes commit only after the live bus acknowledges (pending state
+  until then, visible rollback on failure); JSON/trace exports carry
+  the run's recorded provenance and never relabel simulation as live;
+  GRAVE/NOTE/INDETERMINATE verdicts no longer settle with a SANCTIFIED
+  clearance message; server-supplied verdicts are validated and escaped;
+  overlapping live runs cannot replace newer results; resonance displays
+  the actual score (0.87 is the fixed assigned score on exact engram
+  match). Bus `alarm` requires a grave final verdict plus a grave
+  TaintBeacon finding; `resonance_key` is present only on recall.
+  Embedded base64 images were externalized to `docs/visuals/cells/`.
+
 ### Security
 
 - **`SecureVault` now encrypts with AES-256-GCM.** Stored values use
@@ -36,9 +50,9 @@ the last tag.
   in-page simulation without servers; with `services.cells.run_all` it
   drives the real Python cells (verdict, coverage, quarantine, antibody
   memory). Solo visuals now load from `docs/visuals/cells/`.
-- Cell servers: `/evaluate` returns `alarm`, `resonance`,
-  `resonance_key` and per-cell `action`; `/connect` defaults to the
-  cell's advertised URL.
+- Monitor bus: `/evaluate` returns `alarm`, `resonance`,
+  `resonance_key` and per-cell `action`; a cell's `/connect` uses its
+  explicitly advertised URL and never guesses a canonical port.
 
 - **Threat taxonomy.** `docs/threat-taxonomy.md` expands all seven
   `MalignaClass` values (including `NaturalMaligna`) with the biological
