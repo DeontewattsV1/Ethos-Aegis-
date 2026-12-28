@@ -173,20 +173,33 @@ class MonitorBus:
                               **forge_verdict(findings)}
         severity = max((f["severity"] for f in findings),
                        key=lambda s: SEVERITY_RANK.get(s, 0), default="VOID")
-        alarm = bool(grave and "TaintBeacon" in active)
+        # Confirmed alarm only: grave final verdict AND TaintBeacon itself
+        # produced a GRAVE/CONDEMNED finding, computed over final findings
+        # (learning cells included). Registration alone never alarms, and
+        # an INDETERMINATE verdict never paints red.
+        alarm = bool(
+            verdict in ("GRAVE", "CONDEMNED")
+            and any(
+                f.get("cell") == "TaintBeacon"
+                and f.get("severity") in ("GRAVE", "CONDEMNED")
+                for f in findings
+            )
+        )
         resonance_hits = [
             float(f.get("confidence", 0.0))
             for f in findings
             if f.get("kind") == "antibody_resonance"
         ]
         resonance = round(max(resonance_hits, default=0.0), 3)
+        # Only a recalled antibody has a resonance_key; first-run findings
+        # carry keys too, and reporting one would fake a recall.
         resonance_key = next(
             (
                 f["resonance_key"]
                 for f in findings
                 if f.get("kind") == "antibody_resonance" and f.get("resonance_key")
             ),
-            next((f["resonance_key"] for f in findings if f.get("resonance_key")), None),
+            None,
         )
         self.trace.emit("verdict", verdict)
         return {

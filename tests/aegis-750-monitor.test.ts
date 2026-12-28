@@ -11,9 +11,11 @@ const MONITOR_PATH = resolve(process.cwd(), "monitor.html");
  * (`__motionAgent`, `csNormalizeEvaluate`, `csIngestTrace`, quarantine/connect sync)
  * rather than grepping source text.
  */
+const SCRIPT_RE = /<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi;
+
 function loadMonitorRuntime(fetchImpl?: (url: string, init?: RequestInit) => Promise<unknown>) {
   const html = readFileSync(MONITOR_PATH, "utf8");
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!);
+  const scripts = [...html.matchAll(SCRIPT_RE)].map((m) => m[1]!);
   expect(scripts.length).toBeGreaterThanOrEqual(4);
 
   const elements = new Map<string, Record<string, unknown>>();
@@ -363,19 +365,31 @@ describe("AEGIS-750 monitor.html production & live-server contract", () => {
     calls.length = 0;
 
     await agent.quarantine("finality");
-    expect(calls.some((c) => c.url === "http://127.0.0.1:8710/quarantine")).toBe(true);
+    const q = calls.find((c) => c.url === "http://127.0.0.1:8710/quarantine");
+    expect(q?.init?.method).toBe("POST");
+    expect(JSON.parse(String(q?.init?.body))).toMatchObject({ cell: "FinalityForge" });
+    expect(JSON.parse(String(q?.init?.body)).reason).toBeTruthy();
+    expect(agent.bus.quarantined.finality).toBe(true);
 
     await agent.release("finality");
-    expect(calls.some((c) => c.url === "http://127.0.0.1:8710/release")).toBe(true);
+    const rel = calls.find((c) => c.url === "http://127.0.0.1:8710/release");
+    expect(rel?.init?.method).toBe("POST");
+    expect(JSON.parse(String(rel?.init?.body))).toEqual({ cell: "FinalityForge" });
+    expect(agent.bus.quarantined.finality).toBe(false);
 
     await agent.disconnect("finality");
-    expect(
-      calls.some(
-        (c) =>
-          c.url === "http://127.0.0.1:8710/deregister" ||
-          c.url === "http://127.0.0.1:8717/disconnect",
-      ),
-    ).toBe(true);
+    const dereg = calls.find((c) => c.url === "http://127.0.0.1:8710/deregister");
+    expect(dereg?.init?.method).toBe("POST");
+    expect(JSON.parse(String(dereg?.init?.body))).toEqual({ cell: "FinalityForge" });
+
+    calls.length = 0;
+    await agent.connect("finality");
+    const reg = calls.find((c) => c.url === "http://127.0.0.1:8710/register");
+    expect(reg?.init?.method).toBe("POST");
+    expect(JSON.parse(String(reg?.init?.body))).toMatchObject({
+      cell: "FinalityForge",
+      url: "http://127.0.0.1:8717",
+    });
   });
   it("references only cell visuals that exist in the repository", async () => {
     const { existsSync } = await import("node:fs");
@@ -388,5 +402,131 @@ describe("AEGIS-750 monitor.html production & live-server contract", () => {
       expect(existsSync(resolve(process.cwd(), "docs/visuals/cells", `${p}.webp`)), p).toBe(true);
     }
     expect(html).not.toMatch(/assets\/cells\//);
+  });
+
+  it("extracts uppercase SCRIPT tags (CodeQL bad HTML filtering regexp)", () => {
+    const found = [..."<SCRIPT>var a=1;</SCRIPT\t\n bar><script type=\"module\">var b=2;</script>".matchAll(SCRIPT_RE)]
+      .map((m) => m[1]);
+    expect(found).toEqual(["var a=1;", "var b=2;"]);
+  });
+
+  it("does not claim quarantine when the bus refuses it", async () => {
+    const { agent } = loadMonitorRuntime(async (url) => {
+      if (url.endsWith("/cells")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({
+          cells: [{ cell: "FinalityForge", connected: true,
+            url: "http://127.0.0.1:8717", quarantined: false }] }) };
+      }
+      if (url.endsWith("/quarantine")) {
+        return { ok: false, status: 500, text: async () => "{}" };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ status: "ok" }) };
+    });
+    await agent.connectBus();
+    const res = await agent.quarantine("finality");
+    expect(res).toBe(false);
+    expect(agent.bus.quarantined.finality).toBe(false);
+    expect(agent.bus.pending.finality).toBeUndefined();
+  });
+
+  it("exports the run's recorded provenance, not the current connection", async () => {
+    const { agent, getEl } = loadMonitorRuntime(async (url) => {
+      if (url.endsWith("/cells")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ cells: [] }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ status: "ok" }) };
+    });
+    getEl("maInput").value = "What is the capital of France?";
+    await agent.run(); // in-page simulation
+    expect(agent.report().server_mode).toBe("simulation");
+    await agent.connectBus(); // connect without rerunning
+    expect(agent.report().server_mode).toBe("simulation");
+    expect(agent.report().monitor_bus).toBeNull();
+  });
+
+  it("rejects arbitrary server-supplied verdict text", async () => {
+    const { agent, getEl } = loadMonitorRuntime(async (url) => {
+      if (url.endsWith("/cells")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ cells: [] }) };
+      }
+      if (url.endsWith("/evaluate")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({
+          verdict: "<img src=x onerror=alert(1)>", findings: [], per_cell: {},
+          coverage: { fraction: 1, missing_or_quarantined: [] } }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ status: "ok" }) };
+    });
+    await agent.connectBus();
+    getEl("maInput").value = "hello";
+    await agent.run();
+    expect(agent.state.run.v.verdict).toBe("INDETERMINATE");
+  });
+
+  it("ignores a superseded live evaluation that finishes last", async () => {
+    let evaluateCount = 0;
+    const { agent, getEl } = loadMonitorRuntime(async (url) => {
+      if (url.endsWith("/cells")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ cells: [] }) };
+      }
+      if (url.endsWith("/evaluate")) {
+        evaluateCount += 1;
+        const mine = evaluateCount;
+        const verdict = mine === 1 ? "CONDEMNED" : "SANCTIFIED";
+        const delay = mine === 1 ? 60 : 5;
+        await new Promise((r) => setTimeout(r, delay));
+        return { ok: true, status: 200, text: async () => JSON.stringify({
+          verdict, findings: [], per_cell: {},
+          coverage: { fraction: 1, missing_or_quarantined: [] } }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ status: "ok" }) };
+    });
+    await agent.connectBus();
+    getEl("maInput").value = "first payload";
+    const first = agent.run();
+    getEl("maInput").value = "second payload";
+    const second = agent.run();
+    await Promise.all([first, second]);
+    expect(agent.state.run.v.verdict).toBe("SANCTIFIED");
+    expect(agent.state.run.p.raw).toBe("second payload");
+  });
+
+  it("GRAVE and NOTE never settle with a SANCTIFIED clearance message", () => {
+    const { agent, getEl } = loadMonitorRuntime();
+    const logBox = getEl("log") as any;
+    const seen: string[] = [];
+    logBox.prepend = (el: any) => { seen.push(String(el.innerHTML)); };
+    logBox.children = [];
+    agent.settleVerdict("GRAVE", "payload");
+    agent.settleVerdict("NOTE", "payload");
+    const text = seen.join("\n");
+    expect(text).toContain("VERDICT: GRAVE");
+    expect(text).toContain("VERDICT: NOTE");
+    expect(text).not.toContain("VERDICT: SANCTIFIED");
+    expect(text).not.toContain("admitted");
+  });
+
+  it("preserves server trace time, sequence and run identity", async () => {
+    const { agent } = loadMonitorRuntime(async (url) => {
+      if (url.endsWith("/cells")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ cells: [] }) };
+      }
+      if (url.endsWith("/trace")) {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ events: [
+          { seq: 42, ts: 1700000001.5, run_id: 7, source: "VanguardProbe",
+            kind: "check", detail: "historical event" }] }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ status: "ok" }) };
+    });
+    await agent.connectBus();
+    // trace polling is interval-driven in the page; connect also polls once
+    await new Promise((r) => setTimeout(r, 20));
+    const ev = agent.trace.find((t: any) => t.detail?.includes("historical event"));
+    expect(ev).toBeTruthy();
+    if (ev) {
+      expect(ev.at).toBe(new Date(1700000001.5 * 1000).toISOString());
+      expect(ev.source_seq).toBe(42);
+      expect(ev.run_id).toBe(7);
+      expect(ev.provenance).toBe("live-cell-servers");
+    }
   });
 });

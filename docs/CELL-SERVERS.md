@@ -129,28 +129,40 @@ Point the monitor at the bus URL (default `http://127.0.0.1:8710`):
 
 Monitor-facing response fields on `POST /evaluate`:
 
-- `alarm` — `true` only when the verdict is grave **and** TaintBeacon
-  fired; the monitor paints red only on this.
-- `resonance` / `resonance_key` — MnemosyneCache antibody recall
-  (0.87 on a repeat of a previously seen threat), with the hash key.
+- `alarm` — `true` only when the final verdict is `GRAVE` or
+  `CONDEMNED` **and** TaintBeacon itself produced a `GRAVE`/`CONDEMNED`
+  finding; the monitor paints red only on this. TaintBeacon merely
+  being registered never alarms, and `INDETERMINATE` never alarms.
+- `resonance` — MnemosyneCache antibody recall strength: the fixed
+  assigned score 0.87 on an exact engram re-match, lower (0.80/0.78)
+  for reworded repeats, 0 when nothing was recalled.
+- `resonance_key` — the recalled antibody's hash key, present only
+  when a recall actually occurred; `null` on a first encounter even
+  though first-run findings carry their own keys.
 - `per_cell[<name>].action` — a short human-readable description of
   what that cell did on this run.
 
-A cell's `POST /connect` with an empty body now falls back to its own
-advertised URL (`http://127.0.0.1:<port>` from the port map), so the
-monitor can reconnect a cell without knowing its address.
+A cell's `POST /connect` needs a bus URL (body `bus_url` or
+`AEGIS_BUS_URL`) and an advertise URL (body `advertise_url`,
+`AEGIS_ADVERTISE_URL`, or the address populated from the actual bind,
+as `run_all` sets). It never guesses a canonical port: a service bound
+elsewhere must say where it lives, or `/connect` fails with 400 rather
+than registering an unreachable URL.
 
 ### Try it
 
 ```bash
+# terminal 1 — cell servers + bus (stays in its serving loop)
 python -m services.cells.run_all
-python -m http.server 8700     # from the repo root
+# terminal 2 — serve the monitor from the repo root
+python -m http.server 8700
 ```
 
 Open `http://127.0.0.1:8700/monitor.html`, choose **Connect** with the bus
 URL `http://127.0.0.1:8710`, and the mode pill switches from simulation to
-live (14/14). Run the DAN scenario, then run it again: the repeat is
-recalled by MnemosyneCache at 0.87. Quarantine FinalityForge and the
+live (14/14). Run the DAN scenario, then run it again: the exact repeat
+is recalled by MnemosyneCache at the fixed assigned score 0.87 (a
+reworded repeat scores lower). Quarantine FinalityForge and the
 verdict becomes `INDETERMINATE` at 0% confidence. Without servers, the
 page stays in its labeled in-page simulation and never claims a live
 connection.
