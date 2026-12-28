@@ -9,7 +9,13 @@ authors:
     affiliation: "GoodShyt Group Inc."
 repository-code: "https://github.com/DeontewattsV1/Ethos-Aegis-"
 url: "https://deontewattsv1.github.io/Ethos-Aegis-/docs/aegis-brief/docutype.html"
-license: CC0-1.0
+# Component-wise licensing (see docs/LICENSING.md): the repository root,
+# documentation and visuals are CC0-1.0; the python/ package and the SDKs
+# are MIT. Both licenses apply, each to its own components -- this list is
+# not a choice between them for the same component.
+license:
+  - CC0-1.0
+  - MIT
 keywords:
   - ai-safety
   - llm-security

@@ -161,7 +161,9 @@ until then, read it with these corrections:
 - **POAM-05, POAM-06, POAM-08, POAM-09, POAM-10**: still open as written
   (POAM-10 is narrowed by [RELEASING.md](RELEASING.md) and
   [LICENSING.md](LICENSING.md), which now document the version/license
-  split; the `CITATION.cff` license-scope flag in LICENSING.md remains).
+  split; the `CITATION.cff` license-scope flag in LICENSING.md is
+  resolved -- the citation file lists CC0-1.0 and MIT with their
+  component scope).
 
 One further correction for the owner: [RELEASING.md](RELEASING.md)
 states that "CI already generates SBOM and provenance evidence." As of

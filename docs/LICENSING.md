@@ -24,6 +24,12 @@ the owner rather than resolved here.
 Copyright holder named in the license files: Deonté O'dell Watts /
 GoodShyt Group Inc.
 
+`CITATION.cff` describes the repository as a whole and lists both
+licenses (`CC0-1.0` and `MIT`), with a comment in that file stating the
+component scope above. The Citation File Format schema reads a license
+list as alternatives, so that comment and this page -- not a choice
+between the two for the same component -- state how the licenses apply.
+
 ## The commercial path, plainly
 
 There is currently **nothing to buy and no commercial license to obtain**:
@@ -51,10 +57,6 @@ See [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
    subdirectory — is what the README table and this page state, but the
    root file does not say so explicitly. One sentence in the root
    `LICENSE` preamble naming the MIT subdirectories would remove all doubt.
-2. **`CITATION.cff` says `license: CC0-1.0`.** That matches the root, but
-   someone citing the `python/` package (MIT) gets a citation file that
-   names the wrong license for that distribution. Decide whether the
-   citation file describes the repo as a whole or the Python package.
-3. **README SDK row.** The README table says SDKs are "see each SDK";
+2. **README SDK row.** The README table says SDKs are "see each SDK";
    each SDK is in fact MIT (table above). The README now links here, but
    the owner may prefer the table cell to just say MIT.
